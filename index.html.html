@@ -1,0 +1,5325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MedCase Studio v2.1 — Luyện Tư Duy Lâm Sàng</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #4353e0;
+    --primary-dark: #3341c4;
+    --primary-soft: #eef2ff;
+    --success: #059669;
+    --success-soft: #ecfdf5;
+    --danger: #e11d48;
+    --danger-soft: #fff1f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --violet: #7c3aed;
+    --violet-soft: #f5f3ff;
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto; padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; color: var(--primary); cursor: pointer; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #4353e0, #6366f1); color: #fff;
+    display: grid; place-items: center; font-weight: 900; font-size: 15px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    padding: 7px 11px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+  .btn-soft:hover { background: #e0e7ff; }
+  .btn-emerald { background: var(--success-soft); color: #047857; border-color: #a7f3d0; }
+  .btn-emerald:hover { background: #d1fae5; }
+  .btn-danger-text { background: transparent; border: none; color: #4353e0; font-weight: 600; font-size: 13px; cursor: pointer; padding: 4px 8px; }
+  .btn-danger-text:hover { text-decoration: underline; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-icon-del {
+    border: none; background: transparent; color: #94a3b8; cursor: pointer;
+    font-size: 13px; padding: 2px 6px; border-radius: 6px;
+  }
+  .btn-icon-del:hover { background: var(--danger-soft); color: var(--danger); }
+  .container { max-width: 1180px; margin: 20px auto 64px; padding: 0 18px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden;
+  }
+  /* Library View */
+  .lib-header {
+    padding: 22px 24px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap;
+    background: linear-gradient(120deg, #ffffff 60%, #f5f7ff 100%);
+  }
+  .lib-title { margin: 0; font-size: 24px; font-weight: 800; color: #0f172a; }
+  .lib-sub { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .lib-body { padding: 18px 24px 24px; }
+  .lib-persist-note {
+    margin-bottom: 14px; padding: 9px 13px; border-radius: 10px;
+    background: var(--success-soft); border: 1px solid #a7f3d0;
+    color: #065f46; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .lib-filters { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .lib-search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .input-search {
+    flex: 1; min-width: 220px; padding: 9px 14px; border: 1.5px solid #cbd5e1;
+    border-radius: 10px; font-size: 14px; outline: none; background: #fff;
+  }
+  .input-search:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67,83,224,0.1); }
+  .filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .filter-label { font-size: 12px; font-weight: 700; color: var(--muted); min-width: 96px; }
+  .chip {
+    border: 1px solid var(--border); background: #fff; color: #475569; padding: 4px 11px;
+    border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(292px, 1fr)); gap: 14px; }
+  .case-tile {
+    border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; background: #fff;
+    cursor: pointer; transition: 0.16s; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .case-tile:hover { border-color: #a5b4fc; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(67,83,224,0.09); }
+  .case-tile.current { border-color: var(--primary); background: #f9faff; }
+  .tile-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tile-title { font-size: 16px; font-weight: 800; color: #0f172a; margin: 4px 0 2px; }
+  .tile-meta { font-size: 12.5px; color: var(--muted); }
+  .tile-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .mini-tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: #f1f5f9; color: #475569; }
+  .tile-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); border-top: 1px solid #f1f5f9; padding-top: 8px; }
+  .status-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .st-new { background: #f1f5f9; color: #475569; }
+  .st-doing { background: var(--warn-soft); color: var(--warn); }
+  .st-done { background: var(--success-soft); color: var(--success); }
+  .diff-easy { background: #ecfdf5; color: #047857; }
+  .diff-mid { background: #eff6ff; color: #1d4ed8; }
+  .diff-hard { background: #fff1f2; color: #be123c; }
+  /* Case Hero Card */
+  .hero {
+    position: relative; padding: 22px 26px 16px;
+    background: linear-gradient(120deg, #ffffff 62%, #f8faff 100%);
+  }
+  .hero-art { position: absolute; right: 16px; top: 8px; width: 300px; max-width: 40%; opacity: 0.72; pointer-events: none; }
+  .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .pill-id { background: var(--primary-soft); color: var(--primary); }
+  .pill-spec { color: var(--primary); padding-left: 2px; }
+  .hero-title { margin: 8px 0 6px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; position: relative; z-index: 2; }
+  .hero-meta { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13.5px; font-weight: 500; position: relative; z-index: 2; flex-wrap: wrap; }
+  .hero-body { margin-top: 16px; position: relative; z-index: 2; }
+  .info-row { margin: 8px 0; font-size: 14.5px; color: #1e293b; }
+  .info-row strong { display: inline-block; min-width: 122px; color: #0f172a; }
+  .vitals {
+    margin-top: 16px; padding: 13px 16px; border-radius: 14px;
+    background: #f8fafc; border: 1px solid #e9eef5;
+    display: grid; grid-template-columns: repeat(5, minmax(115px, 1fr)); gap: 12px;
+  }
+  .vital-label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .vital-val { margin-top: 3px; font-size: 20px; font-weight: 800; color: #0f172a; }
+  .vital-val small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+  .hero-footer { margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .collapse-btn { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
+  .collapse-btn:hover { color: var(--primary); }
+  /* Accordion Results Panel */
+  .accordion-head { padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .accordion-head:hover { background: #fafbff; }
+  .accordion-title { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; color: #1e293b; }
+  .accordion-body { padding: 0 22px 18px; border-top: 1px solid #f1f5f9; }
+  .res-group { padding: 14px 0; border-bottom: 1px solid #f1f5f9; }
+  .res-group:last-child { border-bottom: none; }
+  .res-group-grid { display: grid; grid-template-columns: 225px 1fr; gap: 16px; align-items: start; }
+  .res-group-name { font-weight: 700; font-size: 14px; color: #1e293b; }
+  .res-tag { display: inline-block; margin: 4px 4px 0 0; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .tag-orig { background: #eef2ff; color: #4353e0; }
+  .tag-ext { background: #f1f5f9; color: #475569; }
+  .role-first_line { background: var(--sky-soft); color: var(--sky); }
+  .role-gold_standard { background: var(--violet-soft); color: var(--violet); }
+  .role-rule_out { background: var(--warn-soft); color: var(--warn); }
+  .role-monitor { background: var(--success-soft); color: var(--success); }
+  .role-support { background: #f1f5f9; color: #475569; }
+  .role-avoid { background: var(--danger-soft); color: var(--danger); }
+  table.lab-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.lab-table th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  table.lab-table td { padding: 7px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  table.lab-table tr:last-child td { border-bottom: none; }
+  .flag-high { color: var(--danger); font-weight: 700; background: var(--danger-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; display: inline-block; }
+  .flag-low { color: var(--warn); font-weight: 700; background: var(--warn-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; display: inline-block; }
+  .flag-ok { color: var(--success); font-weight: 700; background: var(--success-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; display: inline-block; }
+  /* Images */
+  .img-box {
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0f172a;
+    display: grid; grid-template-columns: 1fr 94px; align-items: stretch; max-width: 680px;
+  }
+  .img-box img { width: 100%; max-height: 290px; object-fit: contain; display: block; background: #0f172a; }
+  .img-placeholder {
+    padding: 20px; color: #e2e8f0; font-size: 13px; background: linear-gradient(135deg, #0f172a, #1e293b);
+    display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .img-zoom-btn { border: none; background: #e8f5f0; color: #065f46; font-weight: 700; font-size: 13px; cursor: pointer; padding: 10px; line-height: 1.3; }
+  .img-zoom-btn:hover { background: #d1fae5; }
+  .img-meta-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 13.5px; }
+  .img-findings { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
+  .img-findings li { margin: 3px 0; }
+  /* Stepper */
+  .stepper-bar { display: flex; justify-content: flex-end; gap: 12px; margin: 4px 0 6px; }
+  .stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 8px 0 18px; }
+  .step-item {
+    border: none; background: transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 4px;
+    color: var(--muted); font-size: 13px; font-weight: 600;
+  }
+  .step-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eef2f7; color: #64748b; font-weight: 800; font-size: 14px; }
+  .step-item.done .step-dot { background: #e0e7ff; color: var(--primary); }
+  .step-item.active .step-dot { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(67,83,224,0.35); }
+  .step-item.active { color: var(--primary); font-weight: 800; }
+  /* Workspace */
+  .work-card { padding: 24px 26px; }
+  .work-title { margin: 0 0 5px; font-size: 22px; font-weight: 800; color: #0f172a; }
+  .work-sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+  .tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    border: none; background: transparent; padding: 9px 4px 11px; font-size: 14px;
+    font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+  .guided-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .guided-field { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; }
+  .guided-field label { display: block; font-size: 13px; font-weight: 800; color: #1e293b; margin-bottom: 3px; }
+  .guided-hint { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .guided-field textarea {
+    width: 100%; min-height: 76px; padding: 9px 11px; border-radius: 9px;
+    border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 13.5px; resize: vertical; outline: none; background: #fff;
+  }
+  .guided-field textarea:focus { border-color: var(--primary); }
+  textarea.essay-box {
+    width: 100%; min-height: 180px; padding: 14px 16px; border-radius: 12px;
+    border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 14.5px; line-height: 1.65; resize: vertical; outline: none;
+  }
+  textarea.essay-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67,83,224,0.12); }
+  .mindmap-wrap { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 14px; }
+  .node-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+  .node-head { display: flex; gap: 8px; align-items: center; }
+  .node-input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; font-family: inherit; }
+  .node-children { margin: 8px 0 0 22px; padding-left: 12px; border-left: 2px solid #c7d2fe; }
+  /* CLS Order Panel */
+  .cls-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cls-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .cls-item { border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+  .cls-item.ordered { border-color: #a5b4fc; background: #f5f7ff; }
+  .cls-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cls-item-title { font-weight: 700; font-size: 13.5px; }
+  .cls-item-cat { font-size: 11.5px; color: var(--muted); }
+  .role-select {
+    width: 100%; padding: 5px 8px; border-radius: 8px; border: 1px solid #c7d2fe;
+    background: #fff; font-size: 12px; font-weight: 600; color: #334155;
+  }
+  .ordered-summary {
+    margin-bottom: 14px; padding: 11px 13px; border-radius: 12px; background: #f8faff; border: 1px solid #dbeafe;
+    font-size: 12.5px;
+  }
+  /* Work Footer & Answer */
+  .work-footer { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .autosave { font-size: 12.5px; color: var(--muted); }
+  .answer-panel { margin-top: 18px; border: 1.5px solid #c7d2fe; background: #f8faff; border-radius: 14px; padding: 18px 20px; }
+  .answer-panel h4 { margin: 0 0 10px; color: var(--primary-dark); font-size: 16px; }
+  .ans-block-title { font-size: 13px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.03em; margin: 14px 0 6px; }
+  .rubric-list { list-style: none; padding: 0; margin: 0; }
+  .rubric-list li { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.8px; }
+  .rubric-list li:last-child { border-bottom: none; }
+  .rubric-list input[type="checkbox"] { margin-top: 4px; transform: scale(1.15); accent-color: var(--primary); }
+  .answer-detail { padding: 13px 15px; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 14px; white-space: pre-line; line-height: 1.65; }
+  .pitfall-box { margin-top: 10px; padding: 11px 14px; border-radius: 10px; background: var(--danger-soft); border: 1px solid #fecdd3; font-size: 13.5px; color: #881337; white-space: pre-line; }
+  .cls-matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 8px; }
+  .cls-matrix-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .ref-box { margin-top: 12px; font-size: 12.5px; color: #475569; background: #eef2ff; padding: 9px 12px; border-radius: 9px; }
+  /* Toast & Modals */
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.22); z-index: 120; display: none; max-width: 420px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90; display: none; place-items: center; padding: 18px; }
+  .modal-box { background: #fff; border-radius: 16px; max-width: 820px; width: 100%; max-height: 90vh; overflow: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.28); }
+  .modal-box img { width: 100%; max-height: 68vh; object-fit: contain; background: #0f172a; border-radius: 10px; }
+  .paste-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+  .paste-step { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #334155; }
+  .paste-step strong { color: var(--primary); display: block; margin-bottom: 2px; }
+  .paste-area {
+    width: 100%; min-height: 230px; padding: 12px 14px; border-radius: 12px;
+    border: 1.5px solid #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; outline: none; resize: vertical; background: #fcfdff;
+  }
+  .paste-area:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(67,83,224,0.12); }
+  .paste-err { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: 13px; font-weight: 600; display: none; }
+  .hidden { display: none !important; }
+  @media (max-width: 820px) {
+    .vitals { grid-template-columns: repeat(2, 1fr); }
+    .res-group-grid { grid-template-columns: 1fr; }
+    .stepper { grid-template-columns: repeat(3, 1fr); }
+    .img-box { grid-template-columns: 1fr; }
+    .paste-steps { grid-template-columns: 1fr; }
+    .hero-art { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="setView('library')">
+      <div class="brand-badge">M</div>
+      <span>MedCase Studio</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-soft" onclick="setView('library')">📚 Thư viện (<span id="libCountBadge">1</span>)</button>
+      <button class="btn btn-emerald" onclick="openPasteModal()" title="Copy JSON từ khung chat và dán thẳng vào web — khỏi tải file hay đổi tên">📋 Dán nhanh</button>
+      <label class="btn" title="Chọn thư mục chứa file .json hoặc .txt và thư mục images/">
+        📁 Chọn thư mục
+        <input id="folderInput" type="file" webkitdirectory multiple hidden />
+      </label>
+      <label class="btn" title="Nạp lẻ file .json hoặc .txt tải từ khung chat">
+        ➕ Nạp JSON/TXT
+        <input id="jsonInput" type="file" accept=".json,.txt,application/json,text/plain" multiple hidden />
+      </label>
+      <button class="btn btn-primary" onclick="copyAiGradingPrompt()">🤖 Copy gửi AI chấm</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LIBRARY VIEW -->
+  <section id="libraryView" class="card hidden">
+    <div class="lib-header">
+      <div>
+        <h1 class="lib-title">Thư viện Kho Case Lâm Sàng</h1>
+        <p class="lib-sub">Nhận trực tiếp cả file <code>.txt</code> lẫn <code>.json</code> từ khung chat, hoặc dùng <strong>📋 Dán nhanh</strong>. Tự lưu vĩnh viễn trên trình duyệt.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="pickRandomCase()">🎲 Chọn ngẫu nhiên</button>
+        <button class="btn" onclick="exportAllCases()" title="Sao lưu toàn bộ các case trong thư viện thành 1 file .json">📦 Xuất cả kho case</button>
+        <button class="btn" onclick="exportProgress()">💾 Sao lưu bài làm</button>
+        <label class="btn">♻️ Khôi phục bài làm <input id="progressInputLib" type="file" accept=".json,.txt" hidden /></label>
+      </div>
+    </div>
+    <div class="lib-body">
+      <div class="lib-persist-note">
+        <span id="persistStatusText">✅ Kho case đang được tự động lưu trên trình duyệt (tắt máy mở lại vẫn còn nguyên).</span>
+        <button class="btn btn-sm" onclick="downloadSampleJson()">⬇️ Tải mẫu CASE_012.json</button>
+      </div>
+      <div class="lib-filters">
+        <div class="lib-search-row">
+          <input id="libSearch" class="input-search" placeholder="Tìm theo mã ca, tên ca, triệu chứng, bệnh, từ khóa (vd: NT 02, DKA, Wellens, NSAID...)" oninput="libState.q=this.value;renderLibrary()" />
+        </div>
+        <div class="filter-row" id="specFilterRow"></div>
+        <div class="filter-row" id="diffFilterRow"></div>
+        <div class="filter-row" id="statusFilterRow"></div>
+      </div>
+      <div class="lib-grid" id="libGrid"></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE VIEW -->
+  <div id="practiceView">
+    <section class="card hero" id="heroCard">
+      <svg class="hero-art" viewBox="0 0 360 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ecgGrad" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f43f5e" stop-opacity="0"/>
+            <stop offset="35%" stop-color="#f43f5e" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#e11d48" stop-opacity="0.18"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 90 H75 L92 90 L103 65 L118 118 L134 38 L149 102 L162 84 H210 L228 90 H360" stroke="url(#ecgGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="242" cy="54" r="34" fill="#ffe4e6" opacity="0.35"/>
+        <path d="M225 46 V68 C225 84 259 84 259 68 V46 M242 82 V102 C242 115 268 115 268 102 V92" stroke="#f43f5e" stroke-opacity="0.32" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="268" cy="86" r="7" stroke="#f43f5e" stroke-opacity="0.38" stroke-width="4"/>
+      </svg>
+      <div class="pill-row">
+        <span class="pill pill-id" id="caseCodeBadge">Ca 12</span>
+        <span class="pill pill-spec" id="caseSpecBadge">• Huyết học</span>
+        <span class="pill diff-mid" id="caseDiffBadge">Trung bình</span>
+        <span class="pill tag-ext" id="caseScoreBadge" style="margin-left:auto">Tiến độ: 0/6 bước</span>
+      </div>
+      <h1 class="hero-title" id="caseTitle">Đang tải...</h1>
+      <div class="hero-meta">
+        <span id="caseDemo">👤 —</span><span>|</span><span id="caseDuration">🕒 —</span>
+        <span id="caseTagsInline" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+      </div>
+      <div id="heroBody" class="hero-body">
+        <div id="caseNarratives"></div>
+        <div class="vitals" id="caseVitals"></div>
+      </div>
+      <div class="hero-footer">
+        <button class="collapse-btn" onclick="toggleHero()"><span id="heroToggleLabel">Thu gọn ▲</span></button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="setView('library')">← Đổi ca khác</button>
+          <button class="btn btn-sm" onclick="exportProgress()">💾 Sao lưu bài làm</button>
+          <label class="btn btn-sm">♻️ Khôi phục <input id="progressInput" type="file" accept=".json,.txt" hidden /></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="clsResultsCard">
+      <div class="accordion-head" onclick="toggleClsAccordion()">
+        <div class="accordion-title">🧪 Kết quả cận lâm sàng đã chỉ định (<span id="orderedCount">0</span>)</div>
+        <span id="clsAccArrow" style="color:var(--muted);font-weight:700">▼</span>
+      </div>
+      <div id="clsAccBody" class="accordion-body hidden"></div>
+    </section>
+
+    <div class="stepper-bar">
+      <button class="btn-danger-text" onclick="clearCurrentStep()">Xóa bước này</button>
+      <button class="btn-danger-text" onclick="clearWholeCase()">Xóa bài đang làm</button>
+    </div>
+    <nav class="stepper" id="stepper"></nav>
+
+    <section class="card work-card" id="workspaceCard">
+      <h2 class="work-title" id="stepPromptTitle"></h2>
+      <p class="work-sub" id="stepPromptSub"></p>
+
+      <div id="clsOrderArea" class="hidden"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabGuided" onclick="switchTab('guided')">🧭 Khung tư duy <span class="tab-dot hidden" id="dotGuided"></span></button>
+        <button class="tab-btn" id="tabEssay" onclick="switchTab('essay')">✏️ Tự luận <span class="tab-dot hidden" id="dotEssay"></span></button>
+        <button class="tab-btn" id="tabMap" onclick="switchTab('map')">🕸️ Sơ đồ tư duy <span class="tab-dot hidden" id="dotMap"></span></button>
+      </div>
+
+      <div id="guidedPane"></div>
+      <div id="essayPane" class="hidden">
+        <textarea id="essayInput" class="essay-box" placeholder="Trình bày tự luận theo mạch tư duy bác sĩ..." oninput="saveEssay(this.value)"></textarea>
+      </div>
+      <div id="mapPane" class="hidden"></div>
+
+      <div class="work-footer">
+        <span class="autosave" id="autosaveStatus">Bài viết tự lưu trên trình duyệt</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-soft" onclick="toggleAnswer()" id="toggleAnswerBtn">👁️ Xem đáp án mẫu &amp; rubric</button>
+          <button class="btn btn-primary" onclick="nextStep()" id="nextBtn">Tiếp tục</button>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:12.5px;color:var(--muted);margin-top:8px">
+        Bạn có thể bỏ trống hoặc sửa mọi bước kể cả sau khi đã mở đáp án.
+      </div>
+      <div id="answerPanel" class="answer-panel hidden"></div>
+    </section>
+  </div>
+</main>
+
+<!-- Image Zoom Modal -->
+<div class="modal-bg" id="imgModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap">
+      <strong id="modalTitle">Xem hình ảnh phóng to</strong>
+      <div style="display:flex;gap:8px">
+        <a id="modalOpenLink" class="btn btn-sm btn-soft hidden" target="_blank" rel="noopener">🔗 Mở ảnh gốc để lưu</a>
+        <button class="btn btn-sm" onclick="document.getElementById('imgModal').style.display='none'">Đóng ✕</button>
+      </div>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Quick Paste Modal -->
+<div class="modal-bg" id="pasteModal" onclick="if(event.target===this)closePasteModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong style="font-size:18px;color:#0f172a">📋 Dán nhanh case từ khung chat (không cần tải file)</strong>
+      <button class="btn btn-sm" onclick="closePasteModal()">Đóng ✕</button>
+    </div>
+    <div class="paste-steps">
+      <div class="paste-step"><strong>Bước 1</strong>Trong khung chat, bấm biểu tượng <b>Copy</b> trên ô JSON.</div>
+      <div class="paste-step"><strong>Bước 2</strong>Bấm vào khung dưới đây rồi nhấn <b>Ctrl + V</b>.</div>
+      <div class="paste-step"><strong>Bước 3</strong>Bấm <b>Nạp ngay vào Kho Case</b> là vào làm luôn!</div>
+    </div>
+    <textarea id="pasteInput" class="paste-area" placeholder='Dán nội dung bắt đầu bằng dấu { và kết thúc bằng dấu } vào đây...'></textarea>
+    <div id="pasteErr" class="paste-err"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap">
+      <label style="font-size:13px;color:#334155;display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="pasteAlsoDownload" />
+        Tự tải thêm 1 bản file <code>.json</code> chuẩn về máy để lưu dự phòng
+      </label>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="document.getElementById('pasteInput').value='';document.getElementById('pasteErr').style.display='none'">Xóa ô</button>
+        <button class="btn btn-primary" onclick="submitPastedCase()">✅ Nạp ngay vào Kho Case</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ROLE_LABELS = {
+  first_line: "Đầu tay",
+  gold_standard: "Tiêu chuẩn vàng",
+  rule_out: "Loại trừ",
+  monitor: "Theo dõi / Đánh giá",
+  support: "Hỗ trợ",
+  avoid: "Không nên dùng / Trì hoãn"
+};
+
+const STEP_META = [
+  {
+    key: "emergency", short: "Cấp cứu",
+    title: "Đánh giá cấp cứu & xử trí ban đầu (ABCDE)?",
+    sub: "Nhận diện cờ đỏ, đánh giá mức độ ổn định huyết động và xử trí tức thì trước khi hỏi sâu.",
+    defaultFields: [
+      { id: "abcde", label: "1. Đánh giá nhanh ABCDE & huyết động", hint: "Đường thở, nhịp thở/SpO₂, mạch/HA/HA tư thế, tri giác, nguy cơ mất bù..." },
+      { id: "redflags", label: "2. Cờ đỏ cần loại trừ ngay", hint: "Đang xuất huyết hoạt động, đau ngực thiếu máu cơ tim, ngất, sốc..." },
+      { id: "immediate", label: "3. Xử trí tức thì / can thiệp ban đầu", hint: "Oxy, đường truyền, ngừng thuốc nguy cơ, truyền máu hay chưa..." }
+    ]
+  },
+  {
+    key: "clinical", short: "Vấn đề lâm sàng",
+    title: "Tóm tắt bệnh án, hội chứng & cơ chế sinh lý bệnh?",
+    sub: "Biến dữ kiện thô thành hội chứng, giải thích cơ chế sinh lý bệnh gắn với triệu chứng.",
+    defaultFields: [
+      { id: "syndromes", label: "1. Các hội chứng / vấn đề lâm sàng chính", hint: "Nhóm triệu chứng cơ năng + thực thể thành hội chứng rõ ràng." },
+      { id: "clues", label: "2. Dữ kiện 'đắt' (manh mối định hướng nguyên nhân)", hint: "Tiền sử thuốc, triệu chứng đặc hiệu, yếu tố gia đình, diễn biến thời gian..." },
+      { id: "pathophys", label: "3. Cơ chế sinh lý bệnh cốt lõi", hint: "Vì sao nguyên nhân đó lại gây ra các triệu chứng này?" }
+    ]
+  },
+  {
+    key: "ddx", short: "Chẩn đoán sơ bộ",
+    title: "Chẩn đoán sơ bộ và chẩn đoán phân biệt là gì?",
+    sub: "Xếp hạng giả thuyết theo xác suất lâm sàng VÀ mức độ nguy hiểm bắt buộc loại trừ.",
+    defaultFields: [
+      { id: "primary", label: "1. Chẩn đoán sơ bộ ưu tiên #1 (+ bằng chứng ủng hộ)", hint: "Bệnh hợp lý nhất kèm lý do ủng hộ." },
+      { id: "must_rule_out", label: "2. Bệnh NGUY HIỂM bắt buộc loại trừ (Can't miss)", hint: "Ác tính, cấp cứu tiềm ẩn, biến chứng đe dọa tính mạng..." },
+      { id: "others", label: "3. Chẩn đoán phân biệt khác (+ điểm phản đối / ủng hộ)", hint: "Các nhóm nguyên nhân dễ nhầm lẫn." }
+    ]
+  },
+  {
+    key: "cls", short: "Cận lâm sàng",
+    title: "Chỉ định cận lâm sàng & gắn vai trò tư duy lâm sàng",
+    sub: "Chọn XN để mở kết quả — đồng thời tự phân loại: Đầu tay / Tiêu chuẩn vàng / Loại trừ / Theo dõi / Hỗ trợ.",
+    defaultFields: [
+      { id: "reasoning", label: "Lý do ưu tiên thứ tự chỉ định & diễn giải sơ bộ kết quả", hint: "XN nào làm trước? Kết quả nào ủng hộ/bác bỏ chẩn đoán sơ bộ?" }
+    ]
+  },
+  {
+    key: "final_dx", short: "Chẩn đoán xác định",
+    title: "Chẩn đoán xác định sau khi đã có cận lâm sàng?",
+    sub: "Phát biểu đủ 4 thành phần: Bệnh chính — Mức độ/Phân loại — Nguyên nhân/Biến chứng — Vấn đề còn theo dõi.",
+    defaultFields: [
+      { id: "criteria", label: "1. Bằng chứng CLS khớp tiêu chuẩn chẩn đoán", hint: "Đối chiếu chỉ số với ngưỡng WHO / Bộ Y tế / guideline quốc tế." },
+      { id: "severity", label: "2. Mức độ nặng & thể bệnh / phân loại", hint: "Nhẹ/trung bình/nặng, cấp/mạn, nguyên phát/thứ phát..." },
+      { id: "statement", label: "3. Câu chẩn đoán xác định hoàn chỉnh", hint: "Viết gọn, đủ ý như trên bệnh án." }
+    ]
+  },
+  {
+    key: "management", short: "Xử trí",
+    title: "Kế hoạch điều trị toàn diện, theo dõi & dự phòng?",
+    sub: "Phân tách rạch ròi từng tầng điều trị phù hợp với bản chất ca bệnh.",
+    defaultFields: [
+      { id: "emerg", label: "1. Xử trí cấp cứu / ổn định (nếu có)", hint: "Có cần nhập viện/truyền máu/can thiệp khẩn không?" },
+      { id: "cause", label: "2. Điều trị nguyên nhân gốc", hint: "Ngừng yếu tố hại, phẫu thuật/nội soi/tiệt trừ nguyên nhân..." },
+      { id: "specific", label: "3. Điều trị đặc hiệu (thuốc, liều, đường dùng, thời gian)", hint: "Nêu cụ thể phác đồ theo Bộ Y tế / quốc tế." },
+      { id: "support", label: "4. Điều trị triệu chứng & hỗ trợ / dinh dưỡng", hint: "Giảm đau thay thế, chế độ ăn, tư vấn dùng thuốc đúng cách." },
+      { id: "monitor", label: "5. Theo dõi đáp ứng & mốc đánh giá lại", hint: "Xét nghiệm nào làm lại, sau bao lâu, mục tiêu đạt là gì?" },
+      { id: "prevent", label: "6. Dự phòng tái phát & dặn dò cờ đỏ", hint: "Dấu hiệu cần quay lại viện ngay, tầm soát lâu dài." }
+    ]
+  }
+];
+
+const BUILTIN_CASES = [
+  {
+    id: "CASE_012",
+    code: "Ca 12",
+    specialty: "Huyết học",
+    difficulty: "Trung bình",
+    tags: ["Thiếu máu", "Hồng cầu nhỏ nhược sắc", "NSAID", "Nội soi 2 chiều"],
+    title: "Mệt khi leo cầu thang",
+    demographics: "Nam 58 tuổi",
+    duration: "4 tháng",
+    narratives: [
+      { label: "Bệnh sử", text: "Bốn tháng nay người bệnh mệt tăng dần. Trước đây lên ba tầng cầu thang không cần nghỉ, nay đi hết một tầng đã hụt hơi, tim đập nhanh và phải đứng lại 3–5 phút. Khi nghỉ không khó thở. Hai tháng gần đây hay nhai đá, thỉnh thoảng choáng lúc đứng lên. Có vài lần đi ngoài phân sẫm hơn bình thường, không rõ có dính như hắc ín hay không. Không nôn máu, đau ngực, ngất hay sụt cân rõ." },
+      { label: "Tiền sử", text: "Đau khớp gối nhiều năm, tự dùng ibuprofen vài ngày mỗi tuần trong 6 tháng qua. Không uống sắt, bismuth hoặc thuốc chống đông. Chưa từng nội soi tiêu hóa. Gia đình không ai phải truyền máu định kỳ." },
+      { label: "Khám lâm sàng", text: "Da niêm nhợt, móng lõm. Không vàng da, gan lách không to, không có dấu chảy máu đang tiếp diễn." }
+    ],
+    vitals: [
+      { icon: "⏱️", label: "Huyết áp", value: "120/70", unit: "mmHg" },
+      { icon: "💗", label: "Mạch", value: "94", unit: "lần/phút" },
+      { icon: "🌬️", label: "Nhịp thở", value: "18", unit: "lần/phút" },
+      { icon: "💧", label: "SpO₂ khí phòng", value: "98", unit: "%" },
+      { icon: "🌡️", label: "Nhiệt độ", value: "36,8", unit: "°C" }
+    ],
+    cls_orders: [
+      {
+        id: "cbc", category: "Huyết học", name: "Huyết đồ & Hồng cầu lưới (CTM)",
+        synonyms: ["ctm","cbc","cong thuc mau","huyet do","hong cau luoi","retic","hb","mcv"],
+        role: "first_line",
+        role_reason: "CLS ĐẦU TAY: Xác định thiếu máu (WHO: nam <130 g/L), phân loại theo MCV/RDW và xem đáp ứng tủy qua hồng cầu lưới.",
+        source: "mixed",
+        rows: [
+          { name: "Hemoglobin (Hb)", value: "88 g/L", ref: "130 – 170 g/L (Nam)", flag: "low", note: "Đề gốc — Thiếu máu mức độ trung bình" },
+          { name: "Hồng cầu (RBC)", value: "4,18 T/L", ref: "4,2 – 5,8 T/L", flag: "low", note: "Bổ sung" },
+          { name: "Hematocrit (Hct)", value: "28,0 %", ref: "40 – 50 %", flag: "low", note: "Bổ sung" },
+          { name: "MCV", value: "67 fL", ref: "80 – 100 fL", flag: "low", note: "Đề gốc — Hồng cầu nhỏ" },
+          { name: "MCH / MCHC", value: "21,1 pg / 314 g/L", ref: "27–33 pg / 320–360 g/L", flag: "low", note: "Bổ sung — Nhược sắc" },
+          { name: "RDW", value: "19 %", ref: "11,5 – 14,5 %", flag: "high", note: "Đề gốc — Không đều kích thước" },
+          { name: "Mentzer Index (MCV/RBC)", value: "16,0", ref: "<13 Thalassemia | >13 thiếu sắt", flag: "high", note: "Tính toán nhanh" },
+          { name: "Hồng cầu lưới (Retic)", value: "1,2% (~50 G/L; RPI 0,4)", ref: "RPI >2 khi tủy đáp ứng tốt", flag: "low", note: "Đề gốc — Giảm sinh tương đối" },
+          { name: "Bạch cầu (WBC)", value: "6,8 G/L", ref: "4,0 – 10,0 G/L", flag: "ok", note: "Bổ sung" },
+          { name: "Tiểu cầu (PLT)", value: "465 G/L", ref: "150 – 450 G/L", flag: "high", note: "Bổ sung — Tăng nhẹ phản ứng" }
+        ]
+      },
+      {
+        id: "iron_panel", category: "Miễn dịch & Sắt", name: "Bilan chuyển hóa sắt & CRP",
+        synonyms: ["sat","iron","ferritin","tsat","tibc","crp","chuyen hoa sat"],
+        role: "gold_standard",
+        role_reason: "TIÊU CHUẨN VÀNG SINH HÓA (không xâm lấn): Ferritin là xét nghiệm nhạy & đặc hiệu nhất khẳng định cạn dự trữ sắt; CRP đi kèm để loại trừ ferritin tăng giả do viêm.",
+        source: "mixed",
+        rows: [
+          { name: "Ferritin huyết thanh", value: "6 µg/L", ref: "≤30 µg/L thiếu sắt (ASH 2026); <45 µg/L (AGA)", flag: "low", note: "Đề gốc — Cạn kiệt kho dự trữ" },
+          { name: "Sắt huyết thanh", value: "3,5 µmol/L", ref: "11 – 28 µmol/L", flag: "low", note: "Bổ sung" },
+          { name: "TIBC", value: "70 µmol/L", ref: "45 – 72 µmol/L", flag: "ok", note: "Bổ sung" },
+          { name: "TSAT (Sắt/TIBC)", value: "5 %", ref: "20 – 45 %", flag: "low", note: "Đề gốc (3,5 / 70 = 5%)" },
+          { name: "CRP", value: "2,1 mg/L", ref: "< 5,0 mg/L", flag: "ok", note: "Đề gốc — Không có viêm che lấp" }
+        ]
+      },
+      {
+        id: "egd", category: "Nội soi", name: "Nội soi thực quản – dạ dày – tá tràng (EGD) + CLO test",
+        synonyms: ["noi soi","da day","egd","ta trang","clo","hp","h pylori"],
+        role: "gold_standard",
+        role_reason: "TIÊU CHUẨN VÀNG TÌM NGUYÊN NHÂN ĐƯỜNG TRÊN: Bắt buộc ở nam 58 tuổi dùng NSAID kéo dài, phân sẫm.",
+        source: "ext",
+        rows: [
+          { name: "Niêm mạc dạ dày", value: "Loét nông tiền môn vị 8 mm, đáy sạch (Forrest III); trợt rải rác hang vị", ref: "Bình thường", flag: "high", note: "Phù hợp loét do NSAID ± H. pylori" },
+          { name: "CLO test (H. pylori)", value: "Dương tính (+)", ref: "Âm tính", flag: "high", note: "Chỉ định tiệt trừ H. pylori" },
+          { name: "Sinh thiết ổ loét", value: "Đang chờ mô bệnh học", ref: "Loại trừ ác tính", flag: "ok", note: "Bắt buộc với loét dạ dày" }
+        ]
+      },
+      {
+        id: "colonoscopy", category: "Nội soi", name: "Nội soi đại tràng toàn bộ",
+        synonyms: ["noi soi dai trang","dai trang","colonoscopy","truc trang","ung thu"],
+        role: "rule_out",
+        role_reason: "BẮT BUỘC LOẠI TRỪ UNG THƯ ĐẠI TRỰC TRÀNG: Theo AGA 2020 & BSG 2021, phải làm nội soi 2 chiều dù đã phát hiện loét dạ dày ở nam >50 tuổi.",
+        source: "ext",
+        rows: [
+          { name: "Khung đại – trực tràng", value: "Không thấy khối u/nguồn chảy máu; 1 polyp tăng sản trực tràng 4 mm", ref: "Bình thường", flag: "ok", note: "Loại trừ được tổn thương ác tính đồng mắc" }
+        ]
+      },
+      {
+        id: "blood_smear", category: "Huyết học", name: "Phết máu ngoại vi",
+        synonyms: ["phet mau","blood smear","hinh thai","but chi"],
+        role: "support",
+        role_reason: "HỖ TRỢ: Quan sát trực tiếp hồng cầu nhỏ nhược sắc, hình bút chì; loại trừ mảnh vỡ hồng cầu (vi mạch).",
+        source: "orig",
+        image: {
+          filename: "CASE_012_smear.jpg",
+          url: "https://upload.wikimedia.org/wikipedia/commons/f/f2/Iron_deficiency_anemia_blood_film.jpg",
+          match_type: "exact",
+          sourceSite: "Wikimedia Commons (Dr. Graham Beards, CC BY-SA 3.0)",
+          caption: "Phết máu ngoại vi điển hình của thiếu máu thiếu sắt.",
+          key_findings: [
+            "Đa số hồng cầu kích thước nhỏ, khoảng sáng trung tâm rộng (nhược sắc rõ >1/3 đường kính).",
+            "Kích thước không đều (anisocytosis), tương ứng RDW tăng 19%.",
+            "Xuất hiện hồng cầu hình bút chì / hình bầu dục kéo dài (pencil cells / elliptocytes).",
+            "Không thấy mảnh vỡ hồng cầu (schistocytes), không thấy hồng cầu hình cầu hay thể Heinz → không gợi ý tán huyết."
+          ]
+        }
+      },
+      {
+        id: "biochem_hemolysis", category: "Hóa sinh", name: "Sinh hóa gan – thận & bilan tán huyết (Ure, Cre, Bil, LDH, AST/ALT)",
+        synonyms: ["hoa sinh","gan","than","ure","creatinin","bilirubin","ldh","tan huyet","ast","alt"],
+        role: "rule_out",
+        role_reason: "LOẠI TRỪ: Bệnh thận mạn, bệnh gan mạn và chứng minh KHÔNG có tán huyết.",
+        source: "ext",
+        rows: [
+          { name: "Ure / Creatinin", value: "5,8 mmol/L / 82 µmol/L", ref: "2,5–7,5 / 62–106", flag: "ok", note: "Chức năng thận bình thường" },
+          { name: "AST / ALT / Albumin", value: "24 / 26 U/L / 40 g/L", ref: "<40 U/L / 35–50 g/L", flag: "ok", note: "Gan bình thường" },
+          { name: "Bilirubin TP / GT", value: "10 / 7 µmol/L", ref: "<17 / <12 µmol/L", flag: "ok", note: "Không tăng kiểu tán huyết" },
+          { name: "LDH", value: "178 U/L", ref: "120 – 246 U/L", flag: "ok", note: "Không gợi ý phá hủy hồng cầu" }
+        ]
+      },
+      {
+        id: "ecg", category: "Hình ảnh & TDCN", name: "Điện tâm đồ (ECG 12 chuyển đạo)",
+        synonyms: ["ecg","dien tam do","ekg","tim"],
+        role: "rule_out",
+        role_reason: "LOẠI TRỪ BIẾN CHỨNG TIM MẠCH: Nam 58 tuổi khó thở gắng sức, mạch 94 l/p cần loại trừ thiếu máu cơ tim / rối loạn nhịp.",
+        source: "ext",
+        image: {
+          filename: "CASE_012_ecg.jpg",
+          url: "",
+          match_type: "illustrative",
+          sourceSite: "Chưa gắn ảnh để tránh sai tần số tim (kho ảnh mở lệch nhịp 100–132 l/p)",
+          caption: "Dùng mô tả đọc điện tâm đồ chuẩn dưới đây để biện luận.",
+          key_findings: [
+            "Nhịp xoang đều, tần số 94 lần/phút (đúng theo sinh hiệu ca bệnh).",
+            "Trục QRS trung gian, PR 0,16 s, QRS hẹp 0,08 s.",
+            "Không ST chênh lên/chênh xuống, không sóng T âm sâu → chưa ghi nhận thiếu máu cơ tim cấp.",
+            "Không ngoại tâm thu hay rung nhĩ."
+          ]
+        }
+      },
+      {
+        id: "cxr", category: "Hình ảnh & TDCN", name: "X-quang ngực thẳng (PA)",
+        synonyms: ["xquang","cxr","nguc","phoi"],
+        role: "support",
+        role_reason: "HỖ TRỢ: Loại trừ suy tim/bệnh phổi gây khó thở gắng sức khi cần.",
+        source: "ext",
+        image: {
+          filename: "CASE_012_cxr.jpg",
+          url: "https://upload.wikimedia.org/wikipedia/commons/f/fc/Chest_X-ray.jpg",
+          match_type: "illustrative",
+          sourceSite: "Wikimedia Commons (Ảnh minh họa X-quang ngực thẳng PA bình thường)",
+          caption: "Phim X-quang ngực thẳng bình thường (minh họa).",
+          key_findings: [
+            "Chỉ số tim/ngực (CTR) < 0,5 → bóng tim không to.",
+            "Hai phế trường sáng đều, không mờ thâm nhiễm, không sung huyết rốn phổi.",
+            "Góc sườn hoành hai bên nhọn, không tràn dịch hay tràn khí màng phổi.",
+            "Khí quản ở đường giữa, vòm hoành cân đối."
+          ]
+        }
+      },
+      {
+        id: "urinalysis", category: "Nước tiểu", name: "Tổng phân tích nước tiểu",
+        synonyms: ["nuoc tieu","tpnt","tieu mau"],
+        role: "rule_out",
+        role_reason: "LOẠI TRỪ: BSG 2021 khuyến cáo tầm soát tiểu máu vi thể ở bệnh nhân thiếu máu thiếu sắt.",
+        source: "ext",
+        rows: [
+          { name: "Hồng cầu (BLD) / Protein", value: "Âm tính / Âm tính", ref: "Âm tính", flag: "ok", note: "Không mất máu qua đường tiết niệu" }
+        ]
+      },
+      {
+        id: "coag_group", category: "Đông máu", name: "Đông máu cơ bản (PT, INR, aPTT) & Nhóm máu",
+        synonyms: ["dong mau","pt","inr","aptt","nhom mau"],
+        role: "monitor",
+        role_reason: "ĐÁNH GIÁ TRƯỚC THỦ THUẬT: An toàn trước nội soi sinh thiết và dự phòng nếu có xuất huyết.",
+        source: "ext",
+        rows: [
+          { name: "PT / INR / aPTT", value: "12,4 s / 1,0 / 29 s", ref: "INR 0,8–1,2; aPTT 25–35 s", flag: "ok", note: "Bình thường" },
+          { name: "Nhóm máu ABO/Rh", value: "A Rh(+)", ref: "—", flag: "ok", note: "Sẵn sàng dự trù nếu cần" }
+        ]
+      },
+      {
+        id: "fobt", category: "Nước tiểu", name: "Tìm máu ẩn trong phân (FOBT / FIT)",
+        synonyms: ["fobt","fit","mau an","phan"],
+        role: "avoid",
+        role_reason: "KHÔNG NÊN DÙNG ĐỂ QUYẾT ĐỊNH NỘI SOI: Kết quả âm tính không loại trừ được ung thư hay chảy máu từng đợt; gây trì hoãn chẩn đoán ở nam 58 tuổi đã xác định IDA.",
+        source: "ext",
+        rows: [
+          { name: "FOBT / FIT", value: "Không khuyến cáo thường quy", ref: "AGA 2020 & BSG 2021", flag: "ok", note: "Đã chỉ định thẳng nội soi 2 chiều" }
+        ]
+      }
+    ],
+    answers: {
+      emergency: {
+        rubric: [
+          "Đánh giá ABCDE: Tỉnh, SpO₂ 98%, thở 18 l/p, HA 120/70 mmHg → huyết động tạm ổn định, chưa cần hồi sức tối khẩn.",
+          "Phát hiện dấu hiệu bù trừ sớm: mạch 94 l/p, choáng khi đứng → chỉ định đo HA tư thế.",
+          "Loại trừ cờ đỏ xuất huyết cấp/tim mạch: không nôn máu, chưa rõ phân đen hắc ín (cần thăm trực tràng DRE), không đau ngực.",
+          "Chưa có chỉ định truyền khối hồng cầu cấp (Hb 88 g/L ở người ổn định, không bệnh vành cấp); ngừng ngay ibuprofen."
+        ],
+        model_answer: "Trước hết đánh giá nhanh theo ABCDE: Đường thở thông thoáng (A), thở đều 18 lần/phút, SpO₂ 98% khí phòng (B), tuần hoàn tạm ổn định với HA 120/70 mmHg nhưng mạch cận nhanh 94 lần/phút kèm tiền sử choáng khi đứng lên (C), bệnh nhân tỉnh (D), không sốt hay dấu chảy máu đang chảy rõ (E).\n\nVì diễn biến kéo dài 4 tháng nên cơ thể đã bù trừ khá tốt; chưa có chỉ định truyền khối hồng cầu cấp cứu (ngưỡng truyền thường là Hb <70 g/L ở người ổn định, hoặc <80 g/L khi có bệnh tim mạch/triệu chứng thiếu máu cơ tim). Hành động ngay tại phòng khám: đo huyết áp tư thế (đánh giá giảm thể tích/thiếu máu mất bù), thăm trực tràng xác minh phân đen hắc ín thật sự, hỏi kỹ cơn đau ngực gắng sức ở nam 58 tuổi và ngừng ngay ibuprofen.",
+        pitfalls: "• Truyền máu ngay chỉ vì nghe 'Hb 88 g/L' mà không đánh giá huyết động và tốc độ diễn biến.\n• Quên thăm trực tràng để xác minh phân sẫm có phải melena hay không.\n• Bỏ qua việc ngừng NSAID ngay từ lần gặp đầu.",
+        refs: "Quyết định 1832/QĐ-BYT (2022) & khuyến cáo truyền máu hạn chế (AABB)."
+      },
+      clinical: {
+        rubric: [
+          "Hội chứng thiếu máu mạn: mệt tăng dần, khó thở gắng sức (giảm khả năng từ 3 tầng → 1 tầng), nhịp nhanh, da niêm nhợt.",
+          "Dấu hiệu ĐẶC HIỆU thiếu sắt: nhai đá (pagophagia) và móng lõm (koilonychia).",
+          "Yếu tố mất máu tiêu hóa trên: phân sẫm màu + tự dùng ibuprofen 6 tháng.",
+          "Giải thích cơ chế sinh lý bệnh rõ: thiếu sắt → giảm tổng hợp hem/Hb → giảm O₂ giao mô → bù trừ tăng nhịp tim & khó thở khi gắng sức."
+        ],
+        model_answer: "Bệnh cảnh nổi bật với Hội chứng thiếu máu mạn mức độ rõ (giảm khả năng gắng sức từ 3 tầng xuống 1 tầng, hồi hộp, choáng tư thế, da niêm nhợt) trên nền một người bệnh nam 58 tuổi KHÔNG có hội chứng vàng da hay gan lách to (ít gợi ý tán huyết).\n\nHai manh mối cực kỳ 'đắt' định hướng thẳng về THIẾU SẮT là nhai đá (pagophagia — một dạng pica rất đặc hiệu cho thiếu sắt) và móng lõm (koilonychia — rối loạn dinh dưỡng biểu mô móng khi thiếu sắt kéo dài). Kết hợp phân sẫm và tiền sử lạm dụng ibuprofen 6 tháng giúp khoanh vùng nguồn mất máu rỉ rả đường tiêu hóa trên.\n\nVề sinh lý bệnh: mất máu rỉ rả kéo dài làm cạn kho ferritin → giảm tổng hợp hem → tạo hồng cầu nhỏ, nhược sắc và giảm nồng độ Hb → giảm khả năng chuyên chở O₂ đến cơ tim và cơ xương → khi leo cầu thang tăng nhu cầu O₂ sẽ hụt hơi và nhịp tim phải tăng bù.",
+        pitfalls: "• Gom thành 'khó thở' rồi lao ngay sang suy tim/COPD mà bỏ sót móng lõm & nhai đá.\n• Quên hỏi kỹ tính chất phân sẫm và thuốc tự mua (NSAID).",
+        refs: "Tiếp cận lâm sàng thiếu máu — Bộ Y tế VN (QĐ 1832/QĐ-BYT 2022)."
+      },
+      ddx: {
+        rubric: [
+          "Chẩn đoán sơ bộ #1: Thiếu máu thiếu sắt mạn do mất máu rỉ rả đường tiêu hóa (viêm/loét dạ dày do NSAID).",
+          "Bệnh NGUY HIỂM bắt buộc loại trừ (can't miss): Ung thư đại – trực tràng / ung thư dạ dày chảy máu ẩn ở nam 58 tuổi.",
+          "Phân biệt thiếu máu mạn khác: Thalassemia thể nhẹ, thiếu máu do viêm/bệnh mạn tính.",
+          "Phản biện được hướng nghĩ 'thiếu máu tan máu' và loại trừ bệnh vành/suy tim phối hợp."
+        ],
+        model_answer: "1. Chẩn đoán sơ bộ ưu tiên số 1: Thiếu máu thiếu sắt mạn, nhiều khả năng do mất máu rỉ rả đường tiêu hóa trên liên quan sử dụng ibuprofen kéo dài. Bằng chứng: nam giới thiếu máu + pagophagia + móng lõm + NSAID + phân sẫm.\n\n2. Bệnh nguy hiểm bắt buộc loại trừ (Can't miss): Ung thư đại – trực tràng hoặc ung thư dạ dày. Dù chưa sụt cân rõ và có dùng ibuprofen, nam >50 tuổi mới xuất hiện thiếu máu thiếu sắt luôn phải coi ác tính tiêu hóa là giả thuyết nguy hiểm cần loại trừ bằng nội soi.\n\n3. Chẩn đoán phân biệt khác:\n• Thalassemia trait (ít nghĩ hơn vì gia đình không ai truyền máu định kỳ, lại có nhai đá và móng lõm).\n• Thiếu máu do viêm/bệnh mạn tính.\n• Bệnh mạch vành / suy tim.\n• Thiếu máu tan máu: ÍT ỦNG HỘ vì không vàng da, gan lách không to, diễn biến chậm, lại có dấu đặc hiệu thiếu sắt.",
+        pitfalls: "• Nghĩ nhầm sang 'thiếu máu tan máu' khi thiếu cả vàng da lẫn lách to.\n• Đổ lỗi toàn bộ cho ibuprofen mà quên loại trừ ung thư đại – trực tràng.",
+        refs: "AGA (2020) & BSG (2021) về quản lý thiếu máu thiếu sắt ở người lớn."
+      },
+      cls: {
+        rubric: [
+          "Đầu tay: Huyết đồ (CTM) + Hồng cầu lưới.",
+          "Tiêu chuẩn vàng: Ferritin + bilan sắt (TSAT, Sắt HT, TIBC) kèm CRP; nội soi dạ dày (EGD) tìm nguồn mất máu trên.",
+          "Loại trừ: Nội soi đại tràng (bắt buộc 2 chiều), sinh hóa gan–thận/bilan tán huyết, ECG, tổng phân tích nước tiểu.",
+          "Tránh sai lầm: KHÔNG dùng FOBT/FIT để trì hoãn nội soi."
+        ],
+        model_answer: "Chiến lược cận lâm sàng phải đi từ xác nhận thiếu máu → khẳng định cơ chế thiếu sắt → tìm nguyên nhân gốc và loại trừ ác tính:\n• ĐẦU TAY: Huyết đồ & hồng cầu lưới (xác nhận Hb 88 g/L, MCV 67 fL, RDW 19%, RPI 0,4 kém đáp ứng, Mentzer 16 >13 gợi ý thiếu sắt).\n• TIÊU CHUẨN VÀNG: Bilan sắt + CRP (Ferritin 6 µg/L, TSAT 5%, CRP bình thường → khẳng định thiếu sắt tuyệt đối không bị viêm che lấp) và Nội soi dạ dày có sinh thiết/CLO test (phát hiện loét tiền môn vị Forrest III, H. pylori+).\n• LOẠI TRỪ: Nội soi đại tràng toàn bộ (bắt buộc dù đã thấy loét dạ dày để loại trừ K đại trực tràng đồng mắc), sinh hóa gan–thận & bilan tán huyết (Bil, LDH bình thường), ECG, tổng phân tích nước tiểu.\n• KHÔNG DÙNG: FIT/FOBT không được phép dùng để trì hoãn nội soi ở ca này.",
+        pitfalls: "• Dừng lại sau khi thấy loét dạ dày mà quên nội soi đại tràng.\n• Chỉ làm ferritin mà quên CRP.",
+        refs: "WHO (2024), ASH (2026), AGA (2020), BSG (2021), QĐ 1832/QĐ-BYT (2022)."
+      },
+      final_dx: {
+        rubric: [
+          "Đủ tiêu chuẩn WHO 2024: Nam Hb 88 g/L (< 130 g/L), mức độ trung bình.",
+          "Đủ hình thái: Hồng cầu nhỏ nhược sắc (MCV 67 fL, MCHC 314 g/L), không đều (RDW 19%), đáp ứng tủy kém (RPI 0,4).",
+          "Đủ tiêu chuẩn thiếu sắt tuyệt đối: Ferritin 6 µg/L (≤30 ASH 2026; <45 AGA), TSAT 5%, CRP bình thường.",
+          "Đủ nguyên nhân & điều cần theo dõi: Loét tiền môn vị Forrest III liên quan NSAID + H. pylori (+); đã loại trừ u đại trực tràng; chờ sinh thiết ổ loét."
+        ],
+        model_answer: "Chẩn đoán xác định đầy đủ:\n\"Thiếu máu thiếu sắt mức độ trung bình (Hb 88 g/L), hồng cầu nhỏ nhược sắc, đáp ứng tủy kém, do mất máu mạn đường tiêu hóa trên — loét nông tiền môn vị Forrest III liên quan sử dụng ibuprofen kéo dài kèm nhiễm H. pylori (đã loại trừ u đại – trực tràng qua nội soi; đang chờ kết quả sinh thiết ổ loét dạ dày).\"",
+        pitfalls: "• Chẩn đoán cụt lủn 'Thiếu máu thiếu sắt' mà không ghi mức độ và nguyên nhân.",
+        refs: "WHO (2024), ASH (2026), AGA (2020), QĐ 1832/QĐ-BYT (2022)."
+      },
+      management: {
+        rubric: [
+          "Cấp cứu: Chưa cần truyền máu; nhập viện theo dõi nếu xuất hiện melena/choáng nặng hoặc huyết động thay đổi.",
+          "Nguyên nhân: Ngừng ibuprofen; dùng PPI làm lành loét + phác đồ tiệt trừ H. pylori.",
+          "Đặc hiệu: Sắt uống 50–100 mg sắt nguyên tố 1 lần/ngày (hoặc cách ngày nếu khó chịu tiêu hóa) theo BSG 2021; duy trì thêm 3–6 tháng sau khi Hb bình thường.",
+          "Hỗ trợ: Đổi giảm đau khớp gối an toàn; dinh dưỡng giàu sắt, tránh trà/cà phê sát giờ uống sắt.",
+          "Theo dõi: Hồng cầu lưới sau 7–10 ngày; Hb sau 2–4 tuần (tăng ~10–20 g/L); Ferritin sau 3–6 tháng; kiểm tra tiệt trừ HP & nội soi lành loét."
+        ],
+        model_answer: "1. Cấp cứu / ổn định: Chưa cần truyền hồng cầu vì sinh hiệu ổn định.\n\n2. Điều trị nguyên nhân gốc: Ngừng ibuprofen; khởi trị PPI + phác đồ tiệt trừ H. pylori (ưu tiên 4 thuốc có bismuth theo khuyến cáo tại VN); theo dõi sinh thiết ổ loét.\n\n3. Điều trị đặc hiệu: Sắt uống 50–100 mg sắt nguyên tố 1 lần/ngày lúc đói (hoặc cách ngày nếu kém dung nạp); duy trì thêm 3–6 tháng sau khi Hb về bình thường.\n\n4. Hỗ trợ & triệu chứng: Đổi giảm đau khớp gối sang paracetamol/vật lý trị liệu; ăn thực phẩm giàu sắt kèm vitamin C, tránh trà/cà phê/canxi trong 2 giờ.\n\n5. Theo dõi: Hồng cầu lưới sau 7–10 ngày; Hb sau 2–4 tuần; Ferritin sau 3–6 tháng; test lại HP & nội soi lành loét.\n\n6. Dự phòng: Dặn phân đen ánh xanh do sắt uống (phân biệt melena thật), cấm tự mua NSAID.",
+        pitfalls: "• Uống sắt liều cao 3 lần/ngày (tăng hepcidin, giảm hấp thu).\n• Ngừng sắt ngay khi Hb vừa lên 130 g/L.\n• Quên dặn tác dụng phụ phân đen do thuốc sắt.",
+        refs: "QĐ 1832/QĐ-BYT (2022), BSG (2021), ACG/AGA loét dạ dày & H. pylori."
+      }
+    }
+  }
+];
+
+const BUILTIN_IDS = new Set(BUILTIN_CASES.map(c => c.id));
+let cases = [...BUILTIN_CASES];
+let currentView = "library";
+let currentCaseId = cases[0].id;
+let currentStep = 0;
+let currentTab = "guided";
+let imageObjectUrls = {};
+let clsCategory = "Tất cả";
+let clsSearch = "";
+let answerVisible = false;
+let libState = { q: "", spec: "Tất cả", diff: "Tất cả", status: "Tất cả" };
+let specOptions = [], diffOptions = [], statusOptions = ["Tất cả","Chưa làm","Đang làm","Đã xong"];
+
+const STORAGE_KEY = "medcase_studio_v2"; // Giữ nguyên khóa bài làm cũ để không mất dữ liệu!
+const BANK_DB_NAME = "medcase_bank_db_v21";
+const BANK_STORE = "cases";
+const BANK_LS_FALLBACK = "medcase_bank_fallback_v21";
+let bankDb = null;
+
+function openBankDb() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) return resolve(null);
+    try {
+      const req = indexedDB.open(BANK_DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(BANK_STORE)) db.createObjectStore(BANK_STORE, { keyPath: "id" });
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+
+async function dbGetAllCases() {
+  if (bankDb) {
+    return new Promise((resolve) => {
+      try {
+        const tx = bankDb.transaction(BANK_STORE, "readonly");
+        const req = tx.objectStore(BANK_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch { resolve([]); }
+    });
+  }
+  try { return JSON.parse(localStorage.getItem(BANK_LS_FALLBACK) || "[]"); } catch { return []; }
+}
+
+async function dbSaveCases(list) {
+  if (bankDb) {
+    return new Promise((resolve) => {
+      try {
+        const tx = bankDb.transaction(BANK_STORE, "readwrite");
+        const store = tx.objectStore(BANK_STORE);
+        list.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch { resolve(false); }
+    });
+  }
+  try {
+    const custom = cases.filter(c => !BUILTIN_IDS.has(c.id));
+    localStorage.setItem(BANK_LS_FALLBACK, JSON.stringify(custom));
+    return true;
+  } catch { return false; }
+}
+
+async function dbDeleteCase(id) {
+  if (bankDb) {
+    return new Promise((resolve) => {
+      try {
+        const tx = bankDb.transaction(BANK_STORE, "readwrite");
+        tx.objectStore(BANK_STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch { resolve(false); }
+    });
+  }
+  try {
+    const custom = cases.filter(c => !BUILTIN_IDS.has(c.id) && c.id !== id);
+    localStorage.setItem(BANK_LS_FALLBACK, JSON.stringify(custom));
+    return true;
+  } catch { return false; }
+}
+
+// Bộ phân tích JSON thông minh (tự gỡ BOM và dấu ```json nếu người dùng copy thừa)
+function parseCaseText(raw) {
+  let txt = String(raw || "").replace(/^\uFEFF/, "").trim();
+  if (!txt) return { ok: false, error: "Nội dung trống." };
+  // Nếu copy thừa khung ```json ... ```
+  if (txt.startsWith("```")) {
+    txt = txt.replace(/^```(?:json|txt)?\s*/i, "").replace(/\s*```$/, "").trim();
+  }
+  let parsed;
+  try { parsed = JSON.parse(txt); }
+  catch (err) {
+    return { ok: false, error: "Chưa đúng định dạng JSON (có thể bạn copy thiếu dấu { đầu hoặc } cuối). Chi tiết: " + err.message };
+  }
+  const arr = Array.isArray(parsed) ? parsed : [parsed];
+  const valid = arr.filter(item => item && typeof item === "object" && item.id && item.title && item.answers);
+  if (!valid.length) {
+    return { ok: false, error: "JSON hợp lệ nhưng thiếu trường bắt buộc của case (id, title, answers)." };
+  }
+  return { ok: true, items: valid };
+}
+
+async function upsertCases(items) {
+  items.forEach(item => {
+    const idx = cases.findIndex(x => x.id === item.id);
+    if (idx >= 0) cases[idx] = item; else cases.push(item);
+  });
+  await dbSaveCases(items);
+  document.getElementById("libCountBadge").textContent = cases.length;
+  updatePersistStatus();
+}
+
+function updatePersistStatus() {
+  const el = document.getElementById("persistStatusText");
+  if (!el) return;
+  const mode = bankDb ? "IndexedDB (lưu thoải mái hàng trăm case)" : "localStorage";
+  el.textContent = `✅ Đang tự lưu ${cases.length} case trong trình duyệt (${mode}). Tắt máy mở lại vẫn còn nguyên!`;
+}
+
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch { return {}; }
+}
+function saveStore(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+function getCaseState(id = currentCaseId) {
+  const s = loadStore();
+  if (!s[id]) { s[id] = { guided: {}, essays: {}, maps: {}, ordered: [], orderRoles: {}, rubricChecked: {} }; saveStore(s); }
+  if (!s[id].guided) s[id].guided = {};
+  if (!s[id].orderRoles) s[id].orderRoles = {};
+  return s[id];
+}
+function updateCaseState(fn) {
+  const s = loadStore();
+  if (!s[currentCaseId]) s[currentCaseId] = { guided: {}, essays: {}, maps: {}, ordered: [], orderRoles: {}, rubricChecked: {} };
+  if (!s[currentCaseId].guided) s[currentCaseId].guided = {};
+  if (!s[currentCaseId].orderRoles) s[currentCaseId].orderRoles = {};
+  fn(s[currentCaseId]);
+  saveStore(s);
+}
+function getCurrentCase() { return cases.find(c => c.id === currentCaseId) || cases[0]; }
+function esc(s = "") { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function norm(s = "") { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function toast(msg) {
+  const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block";
+  clearTimeout(window.__tt); window.__tt = setTimeout(() => el.style.display = "none", 3200);
+}
+
+function getStepDoneCount(st) { return STEP_META.filter(m => hasStepData(st, m.key)).length; }
+function hasStepData(st, key) {
+  if (key === "cls" && st.ordered && st.ordered.length > 0) return true;
+  if (st.essays && (st.essays[key]||"").trim()) return true;
+  if (st.maps && Array.isArray(st.maps[key]) && st.maps[key].length > 0) return true;
+  if (st.guided && st.guided[key] && Object.values(st.guided[key]).some(v => (v||"").trim())) return true;
+  return false;
+}
+function getCaseStatus(st) {
+  const n = getStepDoneCount(st);
+  if (n === 0) return "Chưa làm";
+  if (n >= 6) return "Đã xong";
+  return "Đang làm";
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById("libraryView").classList.toggle("hidden", v !== "library");
+  document.getElementById("practiceView").classList.toggle("hidden", v !== "practice");
+  document.getElementById("libCountBadge").textContent = cases.length;
+  if (v === "library") renderLibrary();
+  else renderPractice();
+}
+
+function getFilteredCases() {
+  const q = norm(libState.q);
+  return cases.filter(c => {
+    if (libState.spec !== "Tất cả" && c.specialty !== libState.spec) return false;
+    if (libState.diff !== "Tất cả" && (c.difficulty||"Trung bình") !== libState.diff) return false;
+    const st = getCaseState(c.id);
+    if (libState.status !== "Tất cả" && getCaseStatus(st) !== libState.status) return false;
+    if (!q) return true;
+    const hay = norm([c.id, c.code, c.title, c.specialty, c.demographics, (c.tags||[]).join(" "), (c.narratives||[]).map(n=>n.text).join(" ")].join(" "));
+    return hay.includes(q);
+  });
+}
+
+function diffClass(d) {
+  if (/dễ|cơ bản/i.test(d)) return "diff-easy";
+  if (/khó|nặng|cấp cứu/i.test(d)) return "diff-hard";
+  return "diff-mid";
+}
+
+function renderLibrary() {
+  document.getElementById("libCountBadge").textContent = cases.length;
+  updatePersistStatus();
+  specOptions = ["Tất cả", ...new Set(cases.map(c => c.specialty).filter(Boolean))];
+  diffOptions = ["Tất cả", ...new Set(cases.map(c => c.difficulty || "Trung bình"))];
+
+  document.getElementById("specFilterRow").innerHTML = `<span class="filter-label">Chuyên khoa:</span>` +
+    specOptions.map((s, i) => `<button class="chip ${libState.spec===s?"active":""}" onclick="setSpecFilter(${i})">${esc(s)}</button>`).join("");
+  document.getElementById("diffFilterRow").innerHTML = `<span class="filter-label">Đặc điểm / Độ khó:</span>` +
+    diffOptions.map((d, i) => `<button class="chip ${libState.diff===d?"active":""}" onclick="setDiffFilter(${i})">${esc(d)}</button>`).join("");
+  document.getElementById("statusFilterRow").innerHTML = `<span class="filter-label">Trạng thái:</span>` +
+    statusOptions.map((t, i) => `<button class="chip ${libState.status===t?"active":""}" onclick="setStatusFilter(${i})">${esc(t)}</button>`).join("");
+
+  const list = getFilteredCases();
+  const grid = document.getElementById("libGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)">Không tìm thấy ca bệnh khớp bộ lọc.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(c => {
+    const st = getCaseState(c.id);
+    const done = getStepDoneCount(st);
+    const status = getCaseStatus(st);
+    const stCls = status === "Đã xong" ? "st-done" : status === "Đang làm" ? "st-doing" : "st-new";
+    const diff = c.difficulty || "Trung bình";
+    const canDel = !BUILTIN_IDS.has(c.id);
+    return `<div class="case-tile ${c.id===currentCaseId?"current":""}" onclick="openCase('${esc(c.id)}')">
+      <div>
+        <div class="tile-top">
+          <div><span class="pill pill-id" style="font-size:11.5px;padding:2px 9px">${esc(c.code)}</span> <span style="font-size:12px;font-weight:700;color:var(--primary)">${esc(c.specialty)}</span></div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <span class="status-pill ${stCls}">${status}</span>
+            ${canDel ? `<button class="btn-icon-del" title="Xóa case này khỏi thư viện" onclick="event.stopPropagation();deleteCase('${esc(c.id)}')">🗑️</button>` : ""}
+          </div>
+        </div>
+        <div class="tile-title">${esc(c.title)}</div>
+        <div class="tile-meta">${esc(c.demographics)} • ${esc(c.duration)} • ${(c.cls_orders||[]).length} CLS</div>
+        <div class="tile-tags">${(c.tags||[]).map(t => `<span class="mini-tag">#${esc(t)}</span>`).join("")}</div>
+      </div>
+      <div class="tile-foot">
+        <span class="status-pill ${diffClass(diff)}">${esc(diff)}</span>
+        <strong>Tiến độ: ${done}/6 bước</strong>
+      </div>
+    </div>`;
+  }).join("");
+}
+async function deleteCase(id) {
+  const c = cases.find(x => x.id === id);
+  if (!c || !confirm(`Xóa "${c.code} — ${c.title}" khỏi thư viện trình duyệt?`)) return;
+  cases = cases.filter(x => x.id !== id);
+  await dbDeleteCase(id);
+  if (currentCaseId === id) currentCaseId = cases[0].id;
+  renderLibrary();
+  toast("Đã xóa case khỏi thư viện.");
+}
+function setSpecFilter(i) { libState.spec = specOptions[i]; renderLibrary(); }
+function setDiffFilter(i) { libState.diff = diffOptions[i]; renderLibrary(); }
+function setStatusFilter(i) { libState.status = statusOptions[i]; renderLibrary(); }
+function openCase(id) { currentCaseId = id; currentStep = 0; answerVisible = false; setView("practice"); }
+function pickRandomCase() {
+  const list = getFilteredCases();
+  if (!list.length) return toast("Không có ca nào trong bộ lọc hiện tại.");
+  const pick = list[Math.floor(Math.random() * list.length)];
+  openCase(pick.id); toast(`Đã chọn ngẫu nhiên: ${pick.code} — ${pick.title}`);
+}
+
+function renderHero() {
+  const c = getCurrentCase();
+  const st = getCaseState();
+  document.getElementById("libCountBadge").textContent = cases.length;
+  document.getElementById("caseCodeBadge").textContent = c.code;
+  document.getElementById("caseSpecBadge").textContent = `• ${c.specialty}`;
+  const diff = c.difficulty || "Trung bình";
+  const db = document.getElementById("caseDiffBadge");
+  db.textContent = diff; db.className = "pill " + diffClass(diff);
+  document.getElementById("caseTitle").textContent = c.title;
+  document.getElementById("caseDemo").textContent = `👤 ${c.demographics}`;
+  document.getElementById("caseDuration").textContent = `🕒 ${c.duration}`;
+  document.getElementById("caseTagsInline").innerHTML = (c.tags||[]).map(t => `<span class="mini-tag">#${esc(t)}</span>`).join("");
+  document.getElementById("caseScoreBadge").textContent = `Tiến độ: ${getStepDoneCount(st)}/6 bước`;
+  document.getElementById("caseNarratives").innerHTML = (c.narratives||[]).map(n => `<div class="info-row"><strong>${esc(n.label)}</strong>${esc(n.text)}</div>`).join("");
+  document.getElementById("caseVitals").innerHTML = (c.vitals||[]).map(v => `<div><div class="vital-label"><span>${v.icon}</span>${esc(v.label)}</div><div class="vital-val">${esc(v.value)}<small>${esc(v.unit)}</small></div></div>`).join("");
+}
+
+function toggleHero() {
+  const hidden = document.getElementById("heroBody").classList.toggle("hidden");
+  document.getElementById("heroToggleLabel").textContent = hidden ? "Mở rộng bệnh án ▼" : "Thu gọn ▲";
+}
+
+function renderStepper() {
+  const st = getCaseState();
+  document.getElementById("stepper").innerHTML = STEP_META.map((m, i) => {
+    const done = hasStepData(st, m.key);
+    const active = i === currentStep;
+    return `<button class="step-item ${done?"done":""} ${active?"active":""}" onclick="goStep(${i})">
+      <div class="step-dot">${active ? (i+1) : (done ? "✓" : (i+1))}</div>
+      <span>${esc(m.short)}</span>
+    </button>`;
+  }).join("");
+}
+function goStep(i) { currentStep = i; answerVisible = false; renderStepper(); renderWorkspace(); }
+function nextStep() {
+  if (currentStep < STEP_META.length - 1) goStep(currentStep + 1);
+  else toast("Bạn đã hoàn tất cả 6 bước! Bấm 🤖 Copy gửi AI chấm nếu muốn nhận xét sâu.");
+}
+
+function roleBadgeHtml(role, prefix = "") {
+  const r = role || "support";
+  return `<span class="res-tag role-${r}">${prefix}${esc(ROLE_LABELS[r] || r)}</span>`;
+}
+
+function renderClsAccordion() {
+  const c = getCurrentCase();
+  const st = getCaseState();
+  const orderedIds = st.ordered || [];
+  document.getElementById("orderedCount").textContent = orderedIds.length;
+  const body = document.getElementById("clsAccBody");
+  if (!orderedIds.length) {
+    body.innerHTML = `<p style="color:var(--muted);font-size:13.5px;margin:14px 0 4px">Chưa có cận lâm sàng nào được chỉ định. Sang bước <strong>4. Cận lâm sàng</strong> để gọi XN và phân loại vai trò.</p>`;
+    return;
+  }
+  const objs = orderedIds.map(id => c.cls_orders.find(o => o.id === id)).filter(Boolean);
+  body.innerHTML = objs.map(o => renderSingleResultGroup(o, st)).join("");
+}
+
+function renderSingleResultGroup(o, st) {
+  let content = "";
+  if (o.rows && o.rows.length) {
+    content += `<table class="lab-table"><thead><tr><th>Chỉ số</th><th>Kết quả</th><th>Tham chiếu</th><th>Nhận định</th></tr></thead><tbody>`;
+    content += o.rows.map(r => {
+      const cls = r.flag === "high" ? "flag-high" : r.flag === "low" ? "flag-low" : "flag-ok";
+      const lbl = r.flag === "high" ? "↑ Cao / Bất thường" : r.flag === "low" ? "↓ Thấp" : "Bình thường";
+      return `<tr><td><strong>${esc(r.name)}</strong></td><td><strong>${esc(r.value)}</strong></td><td style="color:var(--muted)">${esc(r.ref)}</td><td><span class="${cls}">${lbl}</span><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(r.note||"")}</div></td></tr>`;
+    }).join("");
+    content += `</tbody></table>`;
+  }
+  if (o.image) {
+    const src = imageObjectUrls[o.image.filename] || o.image.url || "";
+    const matchTag = o.image.match_type === "exact"
+      ? `<span class="res-tag role-monitor">✓ Ảnh khớp sát</span>`
+      : `<span class="res-tag role-rule_out">⚠ Ảnh minh họa / mô tả chuẩn</span>`;
+    const visual = src
+      ? `<img src="${src}" alt="${esc(o.name)}" onerror="this.outerHTML='<div class=img-placeholder>Không tải được link ảnh (mất mạng hoặc link đổi). Hãy dựa vào mô tả chi tiết bên dưới.</div>'" />`
+      : `<div class="img-placeholder"><strong>Không gắn ảnh sai lệch</strong><div>${esc(o.image.sourceSite||"")}</div><div>Tên file nếu tự lưu offline: <code>images/${esc(o.image.filename)}</code></div></div>`;
+    const findings = (o.image.key_findings || []).map(f => `<li>${esc(f)}</li>`).join("");
+    content += `<div class="img-box">${visual}<button class="img-zoom-btn" onclick="openImgModal('${esc(o.id)}')">Phóng to<br>ảnh</button></div>
+      <div class="img-meta-box">${matchTag} <strong>${esc(o.image.caption)}</strong>
+      ${o.image.sourceSite ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px">Nguồn: ${esc(o.image.sourceSite)}</div>` : ""}
+      ${findings ? `<ul class="img-findings">${findings}</ul>` : ""}</div>`;
+  }
+  const srcTag = o.source === "orig" ? "Đề gốc" : o.source === "mixed" ? "Đề gốc + Bổ sung" : "Bổ sung lâm sàng";
+  const myRole = st.orderRoles[o.id];
+  const stdRole = o.role || o.priority || "support";
+  let roleEval = "";
+  if (myRole) roleEval += `<div style="margin-top:6px;font-size:11.5px;color:#475569">Bạn xếp: ${roleBadgeHtml(myRole)}</div>`;
+  if (answerVisible) {
+    const matched = myRole && myRole === stdRole;
+    roleEval += `<div style="margin-top:5px;font-size:11.5px">Chuẩn: ${roleBadgeHtml(stdRole)} ${myRole ? (matched ? '<strong style="color:var(--success)">✓ Chính xác</strong>' : '<strong style="color:var(--warn)">→ Xem lại vai trò</strong>') : ""}</div>`;
+  }
+  return `<div class="res-group"><div class="res-group-grid">
+    <div><div class="res-group-name">${esc(o.name)}</div><span class="res-tag tag-orig">${srcTag}</span>${roleEval}</div>
+    <div>${content}${answerVisible && (o.role_reason||o.priority_note) ? `<div style="margin-top:8px;font-size:12.5px;color:#1e293b;background:#f8faff;padding:8px 11px;border-radius:8px;border-left:3px solid var(--primary)">${esc(o.role_reason||o.priority_note)}</div>` : ""}</div>
+  </div></div>`;
+}
+
+function toggleClsAccordion() {
+  const hidden = document.getElementById("clsAccBody").classList.toggle("hidden");
+  document.getElementById("clsAccArrow").textContent = hidden ? "▼" : "▲";
+}
+
+function openImgModal(id) {
+  const o = getCurrentCase().cls_orders.find(x => x.id === id);
+  if (!o || !o.image) return;
+  const src = imageObjectUrls[o.image.filename] || o.image.url || "";
+  document.getElementById("modalTitle").textContent = o.name;
+  const linkBtn = document.getElementById("modalOpenLink");
+  if (o.image.url) { linkBtn.href = o.image.url; linkBtn.classList.remove("hidden"); } else linkBtn.classList.add("hidden");
+  const findings = (o.image.key_findings || []).map(f => `<li>${esc(f)}</li>`).join("");
+  document.getElementById("modalContent").innerHTML = `${src ? `<img src="${src}" alt="${esc(o.name)}" />` : `<div class="img-placeholder" style="border-radius:10px"><strong>Chưa có ảnh offline: ${esc(o.image.filename)}</strong><div>${esc(o.image.sourceSite||"")}</div></div>`}
+    <div class="img-meta-box"><strong>${esc(o.image.caption)}</strong>${findings ? `<ul class="img-findings">${findings}</ul>` : ""}</div>`;
+  document.getElementById("imgModal").style.display = "grid";
+}
+
+function renderClsOrderArea() {
+  const c = getCurrentCase();
+  const st = getCaseState();
+  const area = document.getElementById("clsOrderArea");
+  if (STEP_META[currentStep].key !== "cls") { area.classList.add("hidden"); return; }
+  area.classList.remove("hidden");
+
+  const cats = ["Tất cả", ...new Set(c.cls_orders.map(o => o.category))];
+  const q = norm(clsSearch);
+  const list = c.cls_orders.filter(o => {
+    if (clsCategory !== "Tất cả" && o.category !== clsCategory) return false;
+    if (!q) return true;
+    return norm(o.name).includes(q) || norm(o.category).includes(q) || (o.synonyms||[]).some(sy => norm(sy).includes(q));
+  });
+
+  const ordSummary = st.ordered.length ? `<div class="ordered-summary"><strong>Đã chỉ định (${st.ordered.length}):</strong> ` +
+    st.ordered.map(id => {
+      const obj = c.cls_orders.find(x => x.id === id);
+      const r = st.orderRoles[id] || "first_line";
+      return `${esc(obj ? obj.name : id)} ${roleBadgeHtml(r)}`;
+    }).join(" • ") + `</div>` : "";
+
+  area.innerHTML = `
+    <div class="cls-controls">
+      <input class="input-search" value="${esc(clsSearch)}" placeholder="Tìm CLS (CTM, ferritin, nội soi, ECG, X-quang...)" oninput="clsSearch=this.value;renderClsOrderArea()" />
+      <button class="btn btn-soft" onclick="document.getElementById('clsAccBody').classList.remove('hidden');document.getElementById('clsAccArrow').textContent='▲';document.getElementById('clsResultsCard').scrollIntoView({behavior:'smooth'})">Xem kết quả (${st.ordered.length})</button>
+    </div>
+    <div class="filter-row" style="margin-bottom:10px">
+      ${cats.map(cat => `<button class="chip ${cat===clsCategory?"active":""}" data-cat="${esc(cat)}" onclick="clsCategory=this.dataset.cat;renderClsOrderArea()">${esc(cat)}</button>`).join("")}
+    </div>
+    ${ordSummary}
+    <div class="cls-catalog">
+      ${list.map(o => {
+        const isOrd = st.ordered.includes(o.id);
+        const curRole = st.orderRoles[o.id] || "first_line";
+        return `<div class="cls-item ${isOrd?"ordered":""}">
+          <div class="cls-item-top">
+            <div><div class="cls-item-cat">${esc(o.category)}</div><div class="cls-item-title">${esc(o.name)}</div></div>
+            <button class="btn btn-sm ${isOrd?"btn-soft":"btn-primary"}" onclick="toggleOrder('${esc(o.id)}')">${isOrd?"Bỏ ✓":"+ Chỉ định"}</button>
+          </div>
+          ${isOrd ? `<select class="role-select" onchange="setOrderRole('${esc(o.id)}', this.value)">
+            <option value="first_line" ${curRole==="first_line"?"selected":""}>Vai trò: Đầu tay (First-line)</option>
+            <option value="gold_standard" ${curRole==="gold_standard"?"selected":""}>Vai trò: Tiêu chuẩn vàng</option>
+            <option value="rule_out" ${curRole==="rule_out"?"selected":""}>Vai trò: Loại trừ (Rule-out)</option>
+            <option value="monitor" ${curRole==="monitor"?"selected":""}>Vai trò: Theo dõi / Đánh giá</option>
+            <option value="support" ${curRole==="support"?"selected":""}>Vai trò: Hỗ trợ</option>
+          </select>` : ""}
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+function toggleOrder(id) {
+  updateCaseState(st => {
+    const idx = st.ordered.indexOf(id);
+    if (idx >= 0) { st.ordered.splice(idx, 1); delete st.orderRoles[id]; }
+    else { st.ordered.push(id); st.orderRoles[id] = "first_line"; }
+  });
+  document.getElementById("clsAccBody").classList.remove("hidden");
+  document.getElementById("clsAccArrow").textContent = "▲";
+  renderClsOrderArea(); renderClsAccordion(); renderStepper(); renderHero();
+}
+function setOrderRole(id, role) {
+  updateCaseState(st => { st.orderRoles[id] = role; });
+  renderClsOrderArea(); renderClsAccordion();
+}
+
+function getFieldsForStep(meta) {
+  const c = getCurrentCase();
+  if (c.guided_fields && Array.isArray(c.guided_fields[meta.key]) && c.guided_fields[meta.key].length) return c.guided_fields[meta.key];
+  return meta.defaultFields || [];
+}
+
+function renderGuidedPane() {
+  const meta = STEP_META[currentStep];
+  const st = getCaseState();
+  const saved = st.guided[meta.key] || {};
+  const fields = getFieldsForStep(meta);
+  document.getElementById("guidedPane").innerHTML = `<div class="guided-grid">` +
+    fields.map(f => `<div class="guided-field">
+      <label>${esc(f.label)}</label>
+      <div class="guided-hint">${esc(f.hint||"")}</div>
+      <textarea placeholder="Nhập tư duy của bạn..." oninput="saveGuided('${esc(meta.key)}','${esc(f.id)}',this.value)">${esc(saved[f.id]||"")}</textarea>
+    </div>`).join("") + `</div>`;
+}
+function saveGuided(stepKey, fieldId, val) {
+  updateCaseState(st => { if (!st.guided[stepKey]) st.guided[stepKey] = {}; st.guided[stepKey][fieldId] = val; });
+  updateTabDots(); renderStepper(); renderHero();
+  document.getElementById("autosaveStatus").textContent = "Đã tự lưu lúc " + new Date().toLocaleTimeString("vi-VN");
+}
+
+function switchTab(t) {
+  currentTab = t;
+  ["guided","essay","map"].forEach(k => {
+    const cap = k[0].toUpperCase() + k.slice(1);
+    document.getElementById("tab"+cap).classList.toggle("active", t === k);
+    document.getElementById(k+"Pane").classList.toggle("hidden", t !== k);
+  });
+  if (t === "guided") renderGuidedPane();
+  if (t === "map") renderMindmap();
+}
+function updateTabDots() {
+  const key = STEP_META[currentStep].key;
+  const st = getCaseState();
+  document.getElementById("dotGuided").classList.toggle("hidden", !(st.guided[key] && Object.values(st.guided[key]).some(v => (v||"").trim())));
+  document.getElementById("dotEssay").classList.toggle("hidden", !(st.essays[key]||"").trim());
+  document.getElementById("dotMap").classList.toggle("hidden", !(st.maps[key] && st.maps[key].length));
+}
+
+function saveEssay(val) {
+  const key = STEP_META[currentStep].key;
+  updateCaseState(st => { st.essays[key] = val; });
+  updateTabDots(); renderStepper(); renderHero();
+  document.getElementById("autosaveStatus").textContent = "Đã tự lưu lúc " + new Date().toLocaleTimeString("vi-VN");
+}
+
+function renderMindmap() {
+  const key = STEP_META[currentStep].key;
+  const nodes = getCaseState().maps[key] || [];
+  document.getElementById("mapPane").innerHTML = `<div class="mindmap-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:13.5px;color:#334155">Sơ đồ nhánh tư duy (tự lưu)</strong>
+      <button class="btn btn-sm btn-soft" onclick="addMapNode()">+ Thêm nhánh chính</button>
+    </div>
+    ${nodes.length ? "" : `<p style="color:var(--muted);font-size:13px;margin:6px 0">Chưa có nhánh nào. Dùng để vẽ cây phân biệt, cơ chế sinh lý bệnh hoặc phác đồ.</p>`}
+    ${nodes.map((n, i) => `<div class="node-card">
+      <div class="node-head">
+        <input class="node-input" value="${esc(n.text)}" placeholder="Ý chính..." oninput="editMapNode(${i}, null, this.value)" />
+        <button class="btn btn-sm" onclick="addSubNode(${i})">+ Ý con</button>
+        <button class="btn btn-sm" onclick="delMapNode(${i})">✕</button>
+      </div>
+      <div class="node-children">
+        ${(n.children||[]).map((ch, j) => `<div style="display:flex;gap:6px;margin-bottom:5px"><input class="node-input" value="${esc(ch)}" placeholder="Bằng chứng / nhánh con..." oninput="editMapNode(${i},${j},this.value)" /><button class="btn btn-sm" onclick="delSubNode(${i},${j})">✕</button></div>`).join("")}
+      </div>
+    </div>`).join("")}
+  </div>`;
+  updateTabDots();
+}
+function addMapNode() { const k = STEP_META[currentStep].key; updateCaseState(st => { if(!st.maps[k]) st.maps[k]=[]; st.maps[k].push({text:"",children:[]}); }); renderMindmap(); renderStepper(); renderHero(); }
+function addSubNode(i) { const k = STEP_META[currentStep].key; updateCaseState(st => { st.maps[k][i].children.push(""); }); renderMindmap(); }
+function editMapNode(i,j,v) { const k = STEP_META[currentStep].key; updateCaseState(st => { if(j===null) st.maps[k][i].text=v; else st.maps[k][i].children[j]=v; }); }
+function delMapNode(i) { const k = STEP_META[currentStep].key; updateCaseState(st => { st.maps[k].splice(i,1); }); renderMindmap(); renderStepper(); renderHero(); }
+function delSubNode(i,j) { const k = STEP_META[currentStep].key; updateCaseState(st => { st.maps[k][i].children.splice(j,1); }); renderMindmap(); }
+
+function toggleAnswer() { answerVisible = !answerVisible; renderAnswerPanel(); renderClsAccordion(); }
+
+function renderClsRoleMatrix(c) {
+  const groups = ["first_line","gold_standard","rule_out","monitor","avoid"];
+  return `<div class="ans-block-title">Ma trận phân loại vai trò cận lâm sàng</div><div class="cls-matrix">` +
+    groups.map(r => {
+      const items = c.cls_orders.filter(o => (o.role||o.priority) === r);
+      if (!items.length) return "";
+      return `<div class="cls-matrix-card">${roleBadgeHtml(r)}<ul style="margin:6px 0 0;padding-left:16px">${items.map(x=>`<li><strong>${esc(x.name)}</strong></li>`).join("")}</ul></div>`;
+    }).join("") + `</div>`;
+}
+
+function renderAnswerPanel() {
+  const panel = document.getElementById("answerPanel");
+  document.getElementById("toggleAnswerBtn").textContent = answerVisible ? "🙈 Ẩn đáp án" : "👁️ Xem đáp án mẫu & rubric";
+  if (!answerVisible) { panel.classList.add("hidden"); return; }
+  panel.classList.remove("hidden");
+
+  const c = getCurrentCase();
+  const key = STEP_META[currentStep].key;
+  const ans = (c.answers || {})[key];
+  if (!ans) { panel.innerHTML = "<p>Ca này chưa có đáp án.</p>"; return; }
+  const checked = getCaseState().rubricChecked[key] || [];
+  const modelText = ans.model_answer || ans.detail || "";
+
+  panel.innerHTML = `
+    <h4>Đáp án chuẩn &amp; Bài giải mẫu — ${esc(STEP_META[currentStep].short)} (Đạt ${checked.length}/${(ans.rubric||[]).length} ý)</h4>
+    <div class="ans-block-title">Checklist tư duy tự chấm</div>
+    <ul class="rubric-list">${(ans.rubric||[]).map((it,i)=>`<li><input type="checkbox" ${checked.includes(i)?"checked":""} onchange="toggleRubric('${key}',${i},this.checked)" /><span>${esc(it)}</span></li>`).join("")}</ul>
+    ${key === "cls" ? renderClsRoleMatrix(c) : ""}
+    <div class="ans-block-title">Đáp án mẫu chi tiết</div>
+    <div class="answer-detail">${esc(modelText)}</div>
+    ${ans.pitfalls ? `<div class="pitfall-box"><strong>⚠ Bẫy lâm sàng thường gặp:</strong>\n${esc(ans.pitfalls)}</div>` : ""}
+    <div class="ref-box">📚 <strong>Nguồn chuẩn hóa:</strong> ${esc(ans.refs||"")}</div>
+  `;
+}
+function toggleRubric(k,i,chk) {
+  updateCaseState(st => { if(!st.rubricChecked[k]) st.rubricChecked[k]=[]; const a=st.rubricChecked[k], p=a.indexOf(i); if(chk&&p<0) a.push(i); if(!chk&&p>=0) a.splice(p,1); });
+  renderAnswerPanel();
+}
+
+function renderWorkspace() {
+  const m = STEP_META[currentStep];
+  document.getElementById("stepPromptTitle").textContent = m.title;
+  document.getElementById("stepPromptSub").textContent = m.sub;
+  document.getElementById("essayInput").value = getCaseState().essays[m.key] || "";
+  document.getElementById("nextBtn").textContent = currentStep === STEP_META.length - 1 ? "Hoàn tất ca bệnh ✓" : "Tiếp tục";
+  renderClsOrderArea();
+  if (currentTab === "guided") renderGuidedPane();
+  if (currentTab === "map") renderMindmap();
+  updateTabDots();
+  renderAnswerPanel();
+}
+function renderPractice() { renderHero(); renderClsAccordion(); renderStepper(); renderWorkspace(); }
+
+function clearCurrentStep() {
+  if (!confirm("Xóa dữ liệu bước này?")) return;
+  const k = STEP_META[currentStep].key;
+  updateCaseState(st => { delete st.guided[k]; delete st.essays[k]; delete st.maps[k]; delete st.rubricChecked[k]; if(k==="cls"){ st.ordered=[]; st.orderRoles={}; } });
+  renderPractice(); toast("Đã xóa bước hiện tại.");
+}
+function clearWholeCase() {
+  if (!confirm("Xóa toàn bộ bài làm của ca này?")) return;
+  const s = loadStore(); delete s[currentCaseId]; saveStore(s);
+  renderPractice(); toast("Đã đặt lại ca bệnh.");
+}
+
+// Quick Paste Modal
+function openPasteModal() {
+  document.getElementById("pasteErr").style.display = "none";
+  document.getElementById("pasteModal").style.display = "grid";
+  setTimeout(() => document.getElementById("pasteInput").focus(), 60);
+}
+function closePasteModal() {
+  document.getElementById("pasteModal").style.display = "none";
+}
+function triggerJsonDownload(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+async function submitPastedCase() {
+  const raw = document.getElementById("pasteInput").value;
+  const errEl = document.getElementById("pasteErr");
+  const res = parseCaseText(raw);
+  if (!res.ok) {
+    errEl.textContent = "⚠️ " + res.error;
+    errEl.style.display = "block";
+    return;
+  }
+  errEl.style.display = "none";
+  await upsertCases(res.items);
+  if (document.getElementById("pasteAlsoDownload").checked) {
+    const first = res.items[0];
+    const fname = res.items.length === 1 ? `${first.id}.json` : `medcase_batch_${res.items.length}_cases.json`;
+    triggerJsonDownload(res.items.length === 1 ? first : res.items, fname);
+  }
+  document.getElementById("pasteInput").value = "";
+  closePasteModal();
+  currentCaseId = res.items[0].id;
+  currentStep = 0; answerVisible = false;
+  setView("library");
+  toast(`✅ Đã nạp & lưu ${res.items.length} case (${res.items.map(x=>x.code).join(", ")})!`);
+}
+
+// Import Folder (nhận cả .json, .txt và ảnh trong images/)
+document.getElementById("folderInput").addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files || []);
+  let loadedItems = [], loadedImgs = 0, skipped = 0;
+  for (const f of files) {
+    if (f.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif)$/i.test(f.name)) {
+      imageObjectUrls[f.name] = URL.createObjectURL(f); loadedImgs++;
+    } else if (/\.(json|txt)$/i.test(f.name) && !/index_cases|progress|backup/i.test(f.name)) {
+      const res = parseCaseText(await f.text());
+      if (res.ok) loadedItems.push(...res.items);
+      else skipped++;
+    }
+  }
+  if (loadedItems.length) await upsertCases(loadedItems);
+  setView("library");
+  toast(`Đã nạp ${loadedItems.length} case & ${loadedImgs} ảnh` + (skipped ? ` (bỏ qua ${skipped} file khác).` : "!"));
+  e.target.value = "";
+});
+
+// Import lẻ .json hoặc .txt
+document.getElementById("jsonInput").addEventListener("change", async (e) => {
+  let loadedItems = [], skipped = 0;
+  for (const f of Array.from(e.target.files || [])) {
+    const res = parseCaseText(await f.text());
+    if (res.ok) loadedItems.push(...res.items);
+    else skipped++;
+  }
+  if (loadedItems.length) {
+    await upsertCases(loadedItems);
+    setView("library");
+    toast(`✅ Đã nạp & tự lưu ${loadedItems.length} case` + (skipped ? ` (bỏ qua ${skipped} file lỗi).` : "!"));
+  } else {
+    toast("⚠️ Không tìm thấy case JSON hợp lệ trong file đã chọn.");
+  }
+  e.target.value = "";
+});
+
+function downloadSampleJson() {
+  triggerJsonDownload(BUILTIN_CASES[0], "CASE_012.json");
+  toast("Đã tải mẫu CASE_012.json!");
+}
+function exportAllCases() {
+  triggerJsonDownload(cases, "medcase_all_cases.json");
+  toast(`Đã sao lưu trọn bộ ${cases.length} case vào 1 file .json!`);
+}
+function exportProgress() {
+  const blob = new Blob([localStorage.getItem(STORAGE_KEY) || "{}"], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "medcase_progress_v2.json"; a.click();
+  toast("Đã sao lưu toàn bộ bài làm!");
+}
+function handleProgressImport(e) {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(txt => {
+    const clean = txt.replace(/^\uFEFF/, "").trim();
+    JSON.parse(clean);
+    localStorage.setItem(STORAGE_KEY, clean);
+    if (currentView === "library") renderLibrary(); else renderPractice();
+    toast("Đã khôi phục bài làm!");
+  }).catch(() => toast("File sao lưu không hợp lệ."));
+  e.target.value = "";
+}
+document.getElementById("progressInput").addEventListener("change", handleProgressImport);
+document.getElementById("progressInputLib").addEventListener("change", handleProgressImport);
+
+async function copyAiGradingPrompt() {
+  const c = getCurrentCase();
+  const st = getCaseState();
+  const ordText = st.ordered.map(id => {
+    const o = c.cls_orders.find(x => x.id === id) || { name: id };
+    const myR = ROLE_LABELS[st.orderRoles[id] || "first_line"];
+    const stdR = ROLE_LABELS[o.role || o.priority || "support"];
+    return `- ${o.name} | Học viên xếp: [${myR}] | Chuẩn: [${stdR}]`;
+  }).join("\n") || "(chưa chỉ định)";
+
+  const bodySteps = STEP_META.map(m => {
+    const fields = getFieldsForStep(m);
+    const gTxt = fields.map(f => {
+      const v = (st.guided[m.key]||{})[f.id] || "";
+      return v.trim() ? `  • ${f.label}: ${v}` : "";
+    }).filter(Boolean).join("\n");
+    const eTxt = (st.essays[m.key]||"").trim();
+    const mTxt = (st.maps[m.key]||[]).map(n => `  • ${n.text} [${(n.children||[]).join("; ")}]`).join("\n");
+    return `### ${m.short}\n${gTxt ? "Khung tư duy:\n"+gTxt+"\n" : ""}${eTxt ? "Tự luận:\n"+eTxt+"\n" : ""}${mTxt ? "Sơ đồ:\n"+mTxt+"\n" : ""}${(!gTxt&&!eTxt&&!mTxt)?"(bỏ trống)":""}`;
+  }).join("\n\n");
+
+  const ansRef = STEP_META.map(m => `- ${m.short}: ${(c.answers[m.key]||{}).model_answer || ""}`).join("\n\n");
+  const text = `Bạn là giảng viên y khoa chấm thi vấn đáp tự luận. Hãy nhận xét sâu TƯ DUY LÂM SÀNG (đúng chỗ nào, sai/thiếu sót nguy hiểm chỗ nào, cách xếp vai trò CLS đầu tay/tiêu chuẩn vàng/loại trừ/theo dõi có chuẩn chưa, điều trị đủ tầng chưa) và chấm điểm /10 từng bước theo Bộ Y tế Việt Nam & guideline quốc tế.\n\nCA BỆNH: ${c.code} — ${c.title} (${c.demographics}, ${c.duration})\n${(c.narratives||[]).map(n=>`- ${n.label}: ${n.text}`).join("\n")}\n\nCLS & VAI TRÒ:\n${ordText}\n\nBÀI LÀM HỌC VIÊN:\n${bodySteps}\n\nĐÁP ÁN MẪU THAM CHIẾU:\n${ansRef}`;
+  try { await navigator.clipboard.writeText(text); toast("Đã copy bài làm + đáp án! Dán sang AI chat để chấm."); }
+  catch { prompt("Copy nội dung dưới đây để gửi AI chấm:", text); }
+}
+
+async function initApp() {
+  bankDb = await openBankDb();
+  const savedCases = await dbGetAllCases();
+  if (savedCases && savedCases.length) {
+    savedCases.forEach(item => {
+      if (item && item.id && item.title && item.answers) {
+        const idx = cases.findIndex(x => x.id === item.id);
+        if (idx >= 0) cases[idx] = item; else cases.push(item);
+      }
+    });
+  }
+  setView("library");
+}
+initApp();
+</script>
+<!-- =========================================================
+ MEDCASE STUDIO — HMU 2028
+ Nâng cấp giao diện, thi vấn đáp, sổ tay và tra cứu
+========================================================== -->
+
+<style>
+/* =========================
+   1. FONT VÀ GIAO DIỆN
+========================= */
+
+:root {
+  --mc-navy: #16365d;
+  --mc-blue: #245c96;
+  --mc-green: #047857;
+  --mc-red: #b91c1c;
+  --mc-orange: #b45309;
+  --mc-border: #d8e2ef;
+  --mc-bg: #f2f6fb;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+.btn,
+.node-input,
+table {
+  font-family: "Times New Roman", Times, serif !important;
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.6;
+  background: var(--mc-bg);
+}
+
+button,
+.btn,
+select {
+  font-size: 16px !important;
+}
+
+textarea,
+input[type="text"],
+.node-input {
+  font-size: 17px !important;
+  line-height: 1.65 !important;
+}
+
+h1 {
+  font-size: 28px !important;
+}
+
+h2 {
+  font-size: 24px !important;
+}
+
+h3 {
+  font-size: 21px !important;
+}
+
+h4 {
+  font-size: 19px !important;
+}
+
+.info-row,
+.answer-detail,
+.rubric-list li,
+.pitfall-box,
+#caseDemo,
+#stepPromptSub {
+  font-size: 18px !important;
+  line-height: 1.65 !important;
+}
+
+.lab-table th,
+.lab-table td,
+.ref-box {
+  font-size: 16px !important;
+  line-height: 1.5;
+}
+
+.vital-label,
+.mini-tag,
+.pill {
+  font-size: 14px !important;
+}
+
+.card {
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(20, 54, 93, .045);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+.topbar-inner,
+.top-actions {
+  flex-wrap: wrap;
+}
+
+.topbar-inner {
+  gap: 10px;
+}
+
+.top-actions {
+  gap: 7px;
+}
+
+/* =========================
+   2. THANH CÔNG CỤ
+========================= */
+
+.mc-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: white;
+  border: 1px solid var(--mc-border);
+  padding: 14px 18px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.mc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #cbd9e9;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-weight: bold;
+  background: #fff;
+  color: var(--mc-navy);
+  cursor: pointer;
+  transition: background .18s, transform .18s;
+}
+
+.mc-btn:hover:not(:disabled) {
+  background: #eaf2ff;
+  transform: translateY(-1px);
+}
+
+.mc-btn:disabled,
+.btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.mc-primary {
+  background: #184c83;
+  border-color: #184c83;
+  color: white;
+}
+
+.mc-primary:hover:not(:disabled) {
+  background: #103a69;
+}
+
+.mc-green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.mc-danger {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #b91c1c;
+}
+
+.mc-starred {
+  background: #fff7db;
+  border-color: #f5cf66;
+  color: #92400e;
+}
+
+.mc-select,
+.mc-input {
+  padding: 8px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #16365d;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.mc-clock {
+  display: inline-flex;
+  min-width: 105px;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 14px;
+  background: #edf5ff;
+  color: #174d83;
+  border: 1px solid #c9ddf5;
+  border-radius: 10px;
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-clock.warning {
+  background: #fff7ed;
+  color: #b45309;
+  border-color: #fdba74;
+}
+
+.mc-clock.critical {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+  animation: mcPulse 1.4s infinite;
+}
+
+@keyframes mcPulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(220,38,38,.10);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-clock.critical {
+    animation: none;
+  }
+}
+
+.mc-score {
+  margin-left: auto;
+  font-weight: bold;
+  color: #174d83;
+  font-size: 17px;
+}
+
+.mc-progress {
+  height: 9px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #e6edf5;
+  min-width: 80px;
+}
+
+.mc-progress > div {
+  height: 100%;
+  border-radius: 9px;
+  background: #1677bd;
+  transition: width .25s;
+}
+
+/* =========================
+   3. CỬA SỔ POP-UP
+========================= */
+
+.mc-dialog {
+  width: min(1000px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid #d9e2ef;
+  border-radius: 17px;
+  background: white;
+  color: #172b46;
+  box-shadow: 0 22px 70px rgba(15, 35, 65, .22);
+  box-sizing: border-box;
+}
+
+.mc-dialog::backdrop {
+  background: rgba(15, 30, 52, .48);
+  backdrop-filter: blur(3px);
+}
+
+.mc-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 22px;
+  border-bottom: 1px solid #dbe5f0;
+  background: #f6f9fd;
+}
+
+.mc-dialog-head h2 {
+  margin: 0;
+  color: #16365d;
+}
+
+.mc-dialog-body {
+  padding: 20px 23px;
+  overflow-wrap: anywhere;
+}
+
+.mc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.mc-active {
+  color: white !important;
+  background: #184c83 !important;
+  border-color: #184c83;
+}
+
+.mc-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0 20px;
+}
+
+.mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.mc-table th,
+.mc-table td {
+  padding: 10px 12px;
+  border: 1px solid #dce5ef;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.mc-table th {
+  background: #e9f1fb;
+  color: #16365d;
+  font-weight: bold;
+}
+
+.mc-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.mc-table tbody tr:hover {
+  background: #edf5ff;
+}
+
+.mc-box {
+  padding: 16px 18px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  background: white;
+}
+
+.mc-box h3 {
+  margin: 0 0 9px;
+  color: #194e82;
+}
+
+.mc-box p {
+  margin: 6px 0;
+}
+
+.mc-formula {
+  background: #edf5ff;
+  color: #123e70;
+  border-left: 4px solid #3377bd;
+  padding: 12px 15px;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 9px 0 13px;
+  border-radius: 0 8px 8px 0;
+}
+
+.mc-note {
+  padding: 12px 15px;
+  color: #775012;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  margin: 12px 0;
+  font-size: 16px;
+}
+
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mc-metric {
+  background: #f3f7fc;
+  border: 1px solid #dce7f4;
+  border-radius: 12px;
+  padding: 15px;
+}
+
+.mc-metric strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.3;
+  color: #16365d;
+}
+
+.mc-muted {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.mc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.mc-field input,
+.mc-field select {
+  width: 100%;
+  font-size: 17px;
+}
+
+.mc-result {
+  padding: 12px 15px;
+  border-radius: 9px;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: bold;
+  margin-top: 12px;
+  font-size: 18px;
+}
+
+.mc-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px;
+  border-bottom: 1px solid #edf2f7;
+  cursor: pointer;
+}
+
+.mc-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  accent-color: #184c83;
+  flex-shrink: 0;
+}
+
+.mc-check:hover {
+  background: #f3f7fd;
+}
+
+.mc-review-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+
+.mc-review-item strong {
+  color: #16365d;
+  font-size: 18px;
+}
+
+.mc-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #e8f1fb;
+  color: #174c82;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Khi thi, ẩn nhận định dựng sẵn và chú thích ảnh */
+
+body.mc-exam .lab-table tr > :nth-child(4),
+body.mc-exam .img-meta-box,
+body.mc-exam #modalOpenLink,
+body.mc-exam #answerPanel {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .mc-toolbar {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .mc-score {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .mc-dialog-body {
+    padding: 13px;
+  }
+
+  .mc-dialog-head {
+    padding: 12px;
+  }
+
+  .mc-table th,
+  .mc-table td {
+    padding: 8px;
+  }
+
+  .mc-btn {
+    padding: 8px 10px;
+  }
+
+  .mc-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
+
+<!-- =========================
+     CỬA SỔ DÙNG CHUNG
+========================= -->
+
+<dialog id="mcDialog" class="mc-dialog">
+
+  <div class="mc-dialog-head">
+    <h2 id="mcDialogTitle">Tra cứu</h2>
+
+    <button
+      type="button"
+      class="mc-btn mc-danger"
+      onclick="MC.close()">
+      ✕ Đóng
+    </button>
+  </div>
+
+  <div class="mc-dialog-body" id="mcDialogBody"></div>
+
+</dialog>
+
+<script>
+(() => {
+
+"use strict";
+
+/* =====================================================
+   A. KHỞI TẠO
+===================================================== */
+
+const $ = id => document.getElementById(id);
+
+const TIMER_KEY = "medcase_hmu_exam_v1";
+
+const REVIEW_THRESHOLD = 70;
+
+const formatNumber = (v, digits = 2) =>
+  Number(v).toLocaleString("vi-VN", {
+    maximumFractionDigits: digits
+  });
+
+const todayText = value =>
+  new Date(value).toLocaleString("vi-VN");
+
+let activeRefTab = "lab";
+let activeReviewFilter = "all";
+let activeReviewSpec = "";
+let lastTimerWarning = "";
+let lastTimerCase = null;
+
+const originalRenderPractice = renderPractice;
+const originalToggleAnswer = toggleAnswer;
+const originalRenderAnswer = renderAnswerPanel;
+const originalToggleRubric = toggleRubric;
+const originalCopyAI = copyAiGradingPrompt;
+const originalSetView = setView;
+const originalClearCase = clearWholeCase;
+const originalGoStep = goStep;
+
+/* =====================================================
+   B. THANH CÔNG CỤ
+===================================================== */
+
+document.querySelector(".top-actions")
+  .insertAdjacentHTML("beforeend", `
+
+    <button class="mc-btn"
+      onclick="MC.review()">
+      ⭐ Sổ tay
+      <span id="mcReviewCount">0</span>
+    </button>
+
+    <button class="mc-btn"
+      onclick="MC.stats()">
+      📊 Thống kê
+    </button>
+
+    <button class="mc-btn mc-green"
+      onclick="MC.reference()">
+      📏 Trị số & Công thức
+    </button>
+
+  `);
+
+$("practiceView")
+  .insertAdjacentHTML("afterbegin", `
+
+    <div class="mc-toolbar" id="mcPracticeTools">
+
+      <select id="mcDuration"
+        class="mc-select"
+        aria-label="Thời gian thi">
+        <option value="0">📖 Tự học</option>
+        <option value="10">Thi 10 phút</option>
+        <option value="15">Thi 15 phút</option>
+        <option value="20">Thi 20 phút</option>
+      </select>
+
+      <button id="mcStart"
+        class="mc-btn mc-primary"
+        onclick="MC.start()">
+        ▶ Bắt đầu
+      </button>
+
+      <div id="mcClock"
+        class="mc-clock"
+        role="timer">
+        --:--
+      </div>
+
+      <button id="mcFinish"
+        class="mc-btn mc-danger"
+        onclick="MC.finish()"
+        hidden
+        style="display:none">
+        Kết thúc thi
+      </button>
+
+      <button id="mcStar"
+        class="mc-btn"
+        onclick="MC.star()">
+        ☆ Cần ôn lại
+      </button>
+
+      <button class="mc-btn"
+        id="mcSaveScore"
+        onclick="MC.saveScore()">
+        ✓ Chốt điểm
+      </button>
+
+      <button class="mc-btn"
+        onclick="MC.history()">
+        🕘 Lịch sử
+      </button>
+
+      <div class="mc-score" id="mcScore"></div>
+
+    </div>
+
+  `);
+
+/* =====================================================
+   C. CỬA SỔ POP-UP
+===================================================== */
+
+function showDialog(title, html) {
+
+  $("mcDialogTitle").textContent = title;
+  $("mcDialogBody").innerHTML = html;
+
+  if (!$("mcDialog").open) {
+    $("mcDialog").showModal();
+  }
+
+  $("mcDialog").scrollTop = 0;
+
+}
+
+function closeDialog() {
+  $("mcDialog").close();
+}
+
+/* =====================================================
+   D. ĐỒNG HỒ THI
+===================================================== */
+
+function readTimers() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(TIMER_KEY) || "{}"
+    ) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveTimers(data) {
+  localStorage.setItem(TIMER_KEY, JSON.stringify(data));
+}
+
+function getTimer(id = currentCaseId) {
+  return readTimers()[id] || null;
+}
+
+function isLocked(id = currentCaseId) {
+
+  const timer = getTimer(id);
+
+  return Boolean(
+    timer &&
+    timer.endAt > Date.now()
+  );
+
+}
+
+function startExam() {
+
+  const minutes = Number($("mcDuration").value);
+
+  if (isLocked()) {
+    toast("Ca này đang trong thời gian thi.");
+    return;
+  }
+
+  if (![10, 15, 20].includes(minutes)) {
+    toast("Chế độ tự học không giới hạn thời gian.");
+    return;
+  }
+
+  const ok = confirm(
+    `Bắt đầu thi ${minutes} phút?\n\n` +
+    "Đáp án và nội dung chấm AI sẽ bị khóa.\n" +
+    "Bạn vẫn có thể chuyển tự do giữa tất cả các bước.\n" +
+    "Bài làm hiện tại được giữ nguyên."
+  );
+
+  if (!ok) return;
+
+  const all = readTimers();
+
+  all[currentCaseId] = {
+    startAt: Date.now(),
+    endAt: Date.now() + minutes * 60000,
+    minutes
+  };
+
+  saveTimers(all);
+
+  answerVisible = false;
+  lastTimerWarning = "";
+
+  renderAnswerPanel();
+  renderClsAccordion();
+
+  refreshTimer();
+
+  toast("Đã bắt đầu thi vấn đáp.");
+
+}
+
+function finishExam() {
+
+  if (!isLocked()) return;
+
+  if (!confirm(
+    "Bạn muốn kết thúc thi trước thời hạn và mở khóa đáp án?"
+  )) return;
+
+  const all = readTimers();
+
+  delete all[currentCaseId];
+  saveTimers(all);
+
+  refreshTimer();
+  renderAnswerPanel();
+  renderClsAccordion();
+
+  toast("Đã kết thúc thi. Có thể xem đáp án.");
+
+}
+
+function refreshTimer() {
+
+  const clock = $("mcClock");
+  const timer = getTimer();
+
+  if (lastTimerCase !== currentCaseId) {
+    lastTimerCase = currentCaseId;
+    lastTimerWarning = "";
+  }
+
+  const active = Boolean(
+    timer && timer.endAt > Date.now()
+  );
+
+  const practice = currentView === "practice";
+
+  document.body.classList.toggle(
+    "mc-exam",
+    active && practice
+  );
+
+  $("mcStart").disabled = active;
+  $("mcDuration").disabled = active;
+  $("mcSaveScore").disabled = active;
+
+  $("mcFinish").hidden = !active;
+  $("mcFinish").style.display =
+    active ? "inline-flex" : "none";
+
+  const answerBtn = $("toggleAnswerBtn");
+
+  answerBtn.disabled = active;
+
+  const aiBtn = document.querySelector(
+    '[onclick="copyAiGradingPrompt()"]'
+  );
+
+  if (aiBtn) aiBtn.disabled = active;
+
+  if (!active) {
+
+    clock.className = "mc-clock";
+
+    if (timer && timer.endAt <= Date.now()) {
+
+      const all = readTimers();
+
+      delete all[currentCaseId];
+      saveTimers(all);
+
+      clock.textContent = "00:00";
+      clock.dataset.finished = String(currentCaseId);
+
+      if (practice) {
+        toast("⏰ Hết giờ! Đáp án đã được mở khóa.");
+        renderAnswerPanel();
+        renderClsAccordion();
+      }
+
+    } else {
+
+      clock.textContent =
+        clock.dataset.finished === String(currentCaseId)
+          ? "00:00"
+          : "--:--";
+
+    }
+
+    if (!answerVisible) {
+      answerBtn.textContent = "👁️ Xem đáp án mẫu & rubric";
+    }
+
+    return;
+
+  }
+
+  delete clock.dataset.finished;
+
+  $("mcDuration").value = String(timer.minutes);
+
+  const remaining = Math.max(
+    0,
+    Math.ceil((timer.endAt - Date.now()) / 1000)
+  );
+
+  const min = String(
+    Math.floor(remaining / 60)
+  ).padStart(2, "0");
+
+  const sec = String(
+    remaining % 60
+  ).padStart(2, "0");
+
+  clock.textContent = `${min}:${sec}`;
+
+  clock.className = "mc-clock";
+
+  answerBtn.textContent = `🔒 Đáp án • ${min}:${sec}`;
+
+  if (remaining <= 60) {
+
+    clock.classList.add("critical");
+
+    if (lastTimerWarning !== "1" && practice) {
+      toast("⚠️ Chỉ còn 1 phút!");
+      lastTimerWarning = "1";
+    }
+
+  } else if (remaining <= 300) {
+
+    clock.classList.add("warning");
+
+    if (lastTimerWarning !== "5" && practice) {
+      toast("⏰ Còn 5 phút làm bài.");
+      lastTimerWarning = "5";
+    }
+
+  }
+
+}
+
+/* Khóa đáp án ở cả giao diện và hàm xử lý */
+
+toggleAnswer = function() {
+
+  if (isLocked()) {
+    toast("🔒 Chưa hết thời gian thi.");
+    return;
+  }
+
+  originalToggleAnswer();
+
+};
+
+renderAnswerPanel = function() {
+
+  if (isLocked()) {
+
+    answerVisible = false;
+
+    $("answerPanel").innerHTML = "";
+    $("answerPanel").classList.add("hidden");
+
+    $("toggleAnswerBtn").disabled = true;
+
+    return;
+
+  }
+
+  $("toggleAnswerBtn").disabled = false;
+
+  originalRenderAnswer();
+
+};
+
+copyAiGradingPrompt = async function() {
+
+  if (isLocked()) {
+    toast("🔒 Hoàn thành thi trước khi gửi AI chấm.");
+    return;
+  }
+
+  return originalCopyAI();
+
+};
+
+/* =====================================================
+   E. TÍNH ĐIỂM RUBRIC
+===================================================== */
+
+function calculateScore(c, st) {
+
+  let total = 0;
+  let achieved = 0;
+
+  const detail = [];
+
+  STEP_META.forEach(meta => {
+
+    const rubric = c.answers?.[meta.key]?.rubric || [];
+
+    const checked =
+      st.rubricChecked?.[meta.key] || [];
+
+    const valid = new Set(
+      checked.filter(i =>
+        Number.isInteger(i) &&
+        i >= 0 &&
+        i < rubric.length
+      )
+    );
+
+    total += rubric.length;
+    achieved += valid.size;
+
+    detail.push({
+      name: meta.short,
+      achieved: valid.size,
+      total: rubric.length
+    });
+
+  });
+
+  return {
+    total,
+    achieved,
+    percent: total ? achieved * 100 / total : null,
+    detail
+  };
+
+}
+
+function lastScore(st) {
+
+  const history = st.mcHistory || [];
+
+  return history.length
+    ? history[history.length - 1].percent
+    : null;
+
+}
+
+function needsReview(st) {
+
+  const score = lastScore(st);
+
+  return Boolean(
+    st.mcStarred ||
+    (score !== null && score < REVIEW_THRESHOLD)
+  );
+
+}
+
+function updateScoreDisplay() {
+
+  const c = getCurrentCase();
+  const st = getCaseState();
+
+  const score = calculateScore(c, st);
+
+  $("mcScore").textContent =
+    score.total
+      ? `Rubric: ${score.achieved}/${score.total} ý · ` +
+        `${formatNumber(score.percent, 1)}%`
+      : "Chưa có rubric";
+
+  const starButton = $("mcStar");
+
+  starButton.classList.toggle(
+    "mc-starred",
+    needsReview(st)
+  );
+
+  if (st.mcStarred) {
+
+    starButton.textContent = "⭐ Đã đánh dấu";
+
+  } else if (needsReview(st)) {
+
+    starButton.textContent = "⭐ Cần ôn (<70%)";
+
+  } else {
+
+    starButton.textContent = "☆ Cần ôn lại";
+
+  }
+
+}
+
+function saveScore() {
+
+  if (isLocked()) {
+    toast("Hãy kết thúc thi trước khi chốt điểm.");
+    return;
+  }
+
+  const c = getCurrentCase();
+  const st = getCaseState();
+  const score = calculateScore(c, st);
+
+  if (!score.total) {
+    toast("Ca này chưa có rubric để tính điểm.");
+    return;
+  }
+
+  const ok = confirm(
+    `Chốt điểm ca ${c.code || c.id}?\n\n` +
+    `Số ý đạt: ${score.achieved}/${score.total}\n` +
+    `Điểm: ${formatNumber(score.percent, 1)}%\n\n` +
+    "Các ý chưa tích được tính là chưa đạt."
+  );
+
+  if (!ok) return;
+
+  updateCaseState(state => {
+
+    if (!Array.isArray(state.mcHistory)) {
+      state.mcHistory = [];
+    }
+
+    state.mcHistory.push({
+      date: Date.now(),
+      percent: score.percent,
+      achieved: score.achieved,
+      total: score.total,
+      detail: score.detail
+    });
+
+  });
+
+  refreshAll();
+
+  toast(
+    score.percent < REVIEW_THRESHOLD
+      ? "⭐ Đã lưu điểm và đưa ca vào sổ tay ôn lại."
+      : "✓ Đã lưu điểm tự chấm."
+  );
+
+}
+
+toggleRubric = function(k, i, checked) {
+
+  if (isLocked()) return;
+
+  originalToggleRubric(k, i, checked);
+
+  updateScoreDisplay();
+
+};
+
+/* =====================================================
+   F. ĐÁNH DẤU ÔN LẠI
+===================================================== */
+
+function toggleStar() {
+
+  updateCaseState(st => {
+    st.mcStarred = !st.mcStarred;
+  });
+
+  refreshAll();
+
+  const st = getCaseState();
+
+  if (st.mcStarred) {
+
+    toast("⭐ Đã đánh dấu ca cần ôn lại.");
+
+  } else if (needsReview(st)) {
+
+    toast("Đã bỏ dấu thủ công. Ca vẫn cần ôn do điểm dưới 70%.");
+
+  } else {
+
+    toast("Đã bỏ đánh dấu ôn lại.");
+
+  }
+
+}
+
+function collectData() {
+
+  const store = loadStore();
+
+  return cases.map((c, index) => {
+
+    const st = store[c.id] || {};
+
+    return {
+      c,
+      index,
+      st,
+      spec: c.specialty || "Chưa phân loại",
+      score: lastScore(st),
+      review: needsReview(st),
+      status: getCaseStatus(st),
+      done: getStepDoneCount(st)
+    };
+
+  });
+
+}
+
+function updateReviewCount() {
+
+  $("mcReviewCount").textContent =
+    collectData().filter(x => x.review).length;
+
+}
+
+function review() {
+
+  activeReviewFilter = "all";
+  activeReviewSpec = "";
+
+  renderReview();
+
+}
+
+function renderReview() {
+
+  const data = collectData();
+
+  const specs = [...new Set(data.map(x => x.spec))];
+
+  let list = data.filter(x => x.review);
+
+  if (activeReviewFilter === "manual") {
+    list = list.filter(x => x.st.mcStarred);
+  }
+
+  if (activeReviewFilter === "low") {
+    list = list.filter(x =>
+      x.score !== null &&
+      x.score < REVIEW_THRESHOLD
+    );
+  }
+
+  if (activeReviewSpec) {
+    list = list.filter(x => x.spec === activeReviewSpec);
+  }
+
+  list.sort((a, b) =>
+    (a.score ?? 101) - (b.score ?? 101)
+  );
+
+  showDialog("⭐ Sổ tay cần ôn lại", `
+
+    <div class="mc-toolbar">
+
+      <select class="mc-select"
+        onchange="MC.reviewFilter(this.value)">
+
+        <option value="all"
+          ${activeReviewFilter === "all" ? "selected" : ""}>
+          Tất cả ca cần ôn
+        </option>
+
+        <option value="manual"
+          ${activeReviewFilter === "manual" ? "selected" : ""}>
+          Tự đánh dấu
+        </option>
+
+        <option value="low"
+          ${activeReviewFilter === "low" ? "selected" : ""}>
+          Điểm dưới 70%
+        </option>
+
+      </select>
+
+      <select class="mc-select"
+        onchange="MC.reviewSpec(this.value)">
+
+        <option value="">Tất cả chuyên khoa</option>
+
+        ${specs.map(s => `
+          <option value="${esc(s)}"
+            ${s === activeReviewSpec ? "selected" : ""}>
+            ${esc(s)}
+          </option>
+        `).join("")}
+
+      </select>
+
+      <strong>${list.length} ca cần ôn</strong>
+
+    </div>
+
+    ${list.length ? list.map(x => `
+
+      <div class="mc-review-item">
+
+        <div>
+
+          <strong>
+            ${esc(x.c.code || x.c.id)}
+            — ${esc(x.c.title)}
+          </strong>
+
+          <div class="mc-muted">
+            ${esc(x.spec)} · ${x.done}/6 bước
+          </div>
+
+          <div>
+
+            ${x.st.mcStarred
+              ? '<span class="mc-badge">⭐ Tự đánh dấu</span>'
+              : ""}
+
+            ${x.score !== null
+              ? `<span class="mc-badge"
+                  style="color:${x.score < 70 ? "#b91c1c" : "#047857"}">
+                  ${formatNumber(x.score, 1)}%
+                </span>`
+              : '<span class="mc-badge">Chưa chấm</span>'}
+
+          </div>
+
+        </div>
+
+        <button class="mc-btn mc-primary"
+          onclick="MC.openCaseAt(${x.index})">
+          Ôn lại →
+        </button>
+
+      </div>
+
+    `).join("") : `
+
+      <div class="mc-box">
+        Chưa có ca bệnh nào phù hợp với bộ lọc.
+      </div>
+
+    `}
+
+    <div class="mc-note">
+      Ca có điểm dưới 70% tự động ra khỏi danh sách
+      khi lần chốt điểm mới nhất đạt từ 70% trở lên,
+      trừ khi bạn vẫn giữ dấu sao thủ công.
+    </div>
+
+  `);
+
+}
+
+/* =====================================================
+   G. THỐNG KÊ CHUYÊN KHOA
+===================================================== */
+
+function stats() {
+
+  const data = collectData();
+  const groups = new Map();
+
+  data.forEach(x => {
+
+    if (!groups.has(x.spec)) {
+      groups.set(x.spec, []);
+    }
+
+    groups.get(x.spec).push(x);
+
+  });
+
+  const completed = data.filter(
+    x => x.status === "Đã xong"
+  ).length;
+
+  const reviewing = data.filter(x => x.review).length;
+
+  const graded = data.filter(x => x.score !== null);
+
+  const average = graded.length
+    ? graded.reduce((s, x) => s + x.score, 0) / graded.length
+    : null;
+
+  let rows = "";
+
+  Array.from(groups.entries())
+    .sort((a, b) => a[0].localeCompare(b[0], "vi"))
+    .forEach(([name, items]) => {
+
+      const done = items.filter(
+        x => x.status === "Đã xong"
+      ).length;
+
+      const doing = items.filter(
+        x => x.status === "Đang làm"
+      ).length;
+
+      const reviewCount =
+        items.filter(x => x.review).length;
+
+      const scored = items.filter(
+        x => x.score !== null
+      );
+
+      const mean = scored.length
+        ? scored.reduce((s, x) => s + x.score, 0) / scored.length
+        : null;
+
+      const percent = done * 100 / items.length;
+
+      const color =
+        percent >= 80 ? "#059669" :
+        percent >= 50 ? "#2563eb" :
+        "#d97706";
+
+      rows += `
+
+        <tr>
+
+          <td><strong>${esc(name)}</strong></td>
+
+          <td>${items.length}</td>
+
+          <td>${done}</td>
+
+          <td>${doing}</td>
+
+          <td>
+            ${items.length - done - doing}
+          </td>
+
+          <td style="color:#b45309">
+            <strong>${reviewCount}</strong>
+          </td>
+
+          <td style="color:${
+            mean === null ? "#64748b" :
+            mean < 70 ? "#b91c1c" : "#047857"
+          }">
+            ${mean === null
+              ? "—"
+              : formatNumber(mean, 1) + "%"}
+          </td>
+
+          <td>
+
+            <div class="mc-progress">
+              <div style="
+                width:${percent}%;
+                background:${color}">
+              </div>
+            </div>
+
+            <small>${formatNumber(percent, 1)}%</small>
+
+          </td>
+
+        </tr>
+
+      `;
+
+    });
+
+  showDialog("📊 Thống kê luyện ca lâm sàng", `
+
+    <div class="mc-grid">
+
+      <div class="mc-metric">
+        Tổng số ca
+        <strong>${data.length}</strong>
+      </div>
+
+      <div class="mc-metric">
+        Đã hoàn thành
+        <strong style="color:#047857">
+          ${completed}/${data.length}
+        </strong>
+      </div>
+
+      <div class="mc-metric">
+        Điểm trung bình
+        <strong>
+          ${average === null
+            ? "—"
+            : formatNumber(average, 1) + "%"}
+        </strong>
+      </div>
+
+      <div class="mc-metric">
+        Cần ôn lại
+        <strong style="color:#b45309">
+          ${reviewing}
+        </strong>
+      </div>
+
+    </div>
+
+    <h3>Tiến độ từng chuyên khoa</h3>
+
+    <div class="mc-table-wrap">
+
+      <table class="mc-table">
+
+        <thead>
+          <tr>
+            <th>Chuyên khoa</th>
+            <th>Tổng</th>
+            <th>Đã xong</th>
+            <th>Đang làm</th>
+            <th>Chưa làm</th>
+            <th>⭐ Ôn lại</th>
+            <th>Điểm TB</th>
+            <th>Tiến độ</th>
+          </tr>
+        </thead>
+
+        <tbody>${rows}</tbody>
+
+      </table>
+
+    </div>
+
+    <div class="mc-note">
+      Hoàn thành được xác định theo 6 bước của website gốc.
+      Điểm trung bình chỉ tính các ca đã chốt rubric,
+      sử dụng điểm mới nhất của mỗi ca.
+    </div>
+
+    <button class="mc-btn mc-primary"
+      onclick="MC.review()">
+      ⭐ Mở sổ tay ôn lại
+    </button>
+
+  `);
+
+}
+
+/* =====================================================
+   H. LỊCH SỬ ĐIỂM
+===================================================== */
+
+function history() {
+
+  const st = getCaseState();
+
+  const records = [...(st.mcHistory || [])].reverse();
+
+  showDialog("🕘 Lịch sử tự chấm", `
+
+    <h3>${esc(getCurrentCase().title)}</h3>
+
+    ${records.length ? records.map((record, i) => `
+
+      <details class="mc-box" ${i === 0 ? "open" : ""}>
+
+        <summary style="cursor:pointer">
+
+          <strong>
+            Lần ${records.length - i}
+            · ${todayText(record.date)}
+          </strong>
+
+          <span style="color:${
+            record.percent < 70 ? "#b91c1c" : "#047857"
+          }">
+            — ${formatNumber(record.percent, 1)}%
+          </span>
+
+        </summary>
+
+        <div class="mc-table-wrap">
+
+          <table class="mc-table">
+
+            <tr>
+              <th>Bước lập luận</th>
+              <th>Đạt</th>
+              <th>Tổng</th>
+            </tr>
+
+            ${(record.detail || []).map(d => `
+              <tr>
+                <td>${esc(d.name)}</td>
+                <td>${d.achieved}</td>
+                <td>${d.total}</td>
+              </tr>
+            `).join("")}
+
+          </table>
+
+        </div>
+
+      </details>
+
+    `).join("") : `
+
+      <div class="mc-box">
+        Chưa có lần chốt điểm nào.
+      </div>
+
+    `}
+
+  `);
+
+}
+
+/* =====================================================
+   I. TRA CỨU NHANH — XÉT NGHIỆM
+===================================================== */
+
+const LAB_GROUPS = [
+
+  {
+    title: "1. Huyết học",
+    rows: [
+      ["Hemoglobin nam", "130–170 g/L", "13–17 g/dL"],
+      ["Hemoglobin nữ", "120–150 g/L", "12–15 g/dL"],
+      ["Bạch cầu", "4–10 G/L", "4.000–10.000/µL"],
+      ["Tiểu cầu", "150–400 G/L", "150.000–400.000/µL"],
+      ["MCV", "80–100 fL", "—"],
+      ["MCH", "27–33 pg", "—"],
+      ["MCHC", "320–360 g/L", "32–36 g/dL"],
+      ["INR", "0,8–1,2", "Không dùng kháng vitamin K"],
+      ["Fibrinogen", "2–4 g/L", "200–400 mg/dL"]
+    ]
+  },
+
+  {
+    title: "2. Điện giải và chức năng thận",
+    rows: [
+      ["Na⁺", "135–145 mmol/L", "135–145 mEq/L"],
+      ["K⁺", "3,5–5,0 mmol/L", "3,5–5,0 mEq/L"],
+      ["Cl⁻", "98–106 mmol/L", "98–106 mEq/L"],
+      ["Calci toàn phần", "2,15–2,55 mmol/L", "8,6–10,2 mg/dL"],
+      ["Calci ion hóa", "1,12–1,32 mmol/L", "—"],
+      ["Magnesi", "0,7–1,0 mmol/L", "1,7–2,4 mg/dL"],
+      ["Phosphat", "0,8–1,45 mmol/L", "2,5–4,5 mg/dL"],
+      ["Ure", "2,5–7,5 mmol/L", "BUN 7–21 mg/dL"],
+      ["Creatinin nam", "62–115 µmol/L", "0,70–1,30 mg/dL"],
+      ["Creatinin nữ", "44–97 µmol/L", "0,50–1,10 mg/dL"]
+    ]
+  },
+
+  {
+    title: "3. Sinh hóa và chức năng gan",
+    rows: [
+      ["Glucose đói", "3,9–5,6 mmol/L", "70–101 mg/dL"],
+      ["Albumin", "35–50 g/L", "3,5–5,0 g/dL"],
+      ["Protein toàn phần", "64–83 g/L", "6,4–8,3 g/dL"],
+      ["Bilirubin toàn phần", "5–21 µmol/L", "0,3–1,2 mg/dL"],
+      ["Bilirubin trực tiếp", "0–5 µmol/L", "0–0,3 mg/dL"],
+      ["AST", "Khoảng 10–40 U/L", "Tùy phương pháp"],
+      ["ALT", "Khoảng 7–40 U/L", "Tùy phương pháp"],
+      ["CRP", "Thường <5 mg/L", "<0,5 mg/dL"]
+    ]
+  },
+
+  {
+    title: "4. Khí máu động mạch",
+    rows: [
+      ["pH", "7,35–7,45", "—"],
+      ["PaCO₂", "35–45 mmHg", "4,7–6,0 kPa"],
+      ["PaO₂", "80–100 mmHg", "Người trẻ, khí phòng, ngang mực biển"],
+      ["HCO₃⁻", "22–26 mmol/L", "—"],
+      ["Lactate", "0,5–2,0 mmol/L", "4,5–18 mg/dL"],
+      ["Base excess", "−2 đến +2 mmol/L", "—"],
+      ["Anion gap", "Khoảng 8–12 mmol/L", "Không tính K⁺"]
+    ]
+  }
+
+];
+
+function labHTML() {
+
+  return `
+
+    <div class="mc-note">
+      Khoảng tham khảo thường dùng ở người lớn, trình bày
+      theo đơn vị phổ biến tại Việt Nam. Giá trị thực tế
+      thay đổi theo tuổi, giới, thai kỳ và phòng xét nghiệm.
+      Ưu tiên khoảng tham chiếu trên phiếu xét nghiệm của ca.
+    </div>
+
+    <input id="mcLabSearch"
+      class="mc-input"
+      style="width:100%;margin-bottom:14px"
+      placeholder="Tìm xét nghiệm, ví dụ creatinin, Na, MCV..."
+      oninput="MC.searchLab(this.value)">
+
+    ${LAB_GROUPS.map(group => `
+
+      <section class="mc-lab-group">
+
+        <h3>${group.title}</h3>
+
+        <div class="mc-table-wrap">
+
+          <table class="mc-table">
+
+            <thead>
+              <tr>
+                <th>Xét nghiệm</th>
+                <th>Trị số tham khảo</th>
+                <th>Quy đổi / Ghi chú</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              ${group.rows.map(row => `
+                <tr>
+                  <td><strong>${esc(row[0])}</strong></td>
+                  <td>${esc(row[1])}</td>
+                  <td>${esc(row[2])}</td>
+                </tr>
+              `).join("")}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    `).join("")}
+
+  `;
+
+}
+
+function searchLab(value) {
+
+  const query = norm(value.trim());
+
+  document.querySelectorAll(".mc-lab-group")
+    .forEach(group => {
+
+      let visible = 0;
+
+      group.querySelectorAll("tbody tr").forEach(row => {
+
+        const match = norm(row.textContent).includes(query);
+
+        row.hidden = !match;
+
+        if (match) visible++;
+
+      });
+
+      group.hidden = visible === 0;
+
+    });
+
+}
+
+/* =====================================================
+   J. QUY ĐỔI ĐƠN VỊ
+===================================================== */
+
+const CONVERSIONS = [
+
+  ["Glucose", "mmol/L", "mg/dL", 18.0156],
+  ["Creatinin", "µmol/L", "mg/dL", 1 / 88.4],
+  ["Bilirubin", "µmol/L", "mg/dL", 1 / 17.1],
+  ["Ure → BUN", "mmol/L", "mg/dL", 2.801],
+  ["Ure → Ure", "mmol/L", "mg/dL", 6.006],
+  ["Cholesterol / LDL / HDL", "mmol/L", "mg/dL", 38.67],
+  ["Triglycerid", "mmol/L", "mg/dL", 88.57],
+  ["Calci", "mmol/L", "mg/dL", 4.008],
+  ["Magnesi", "mmol/L", "mg/dL", 2.431],
+  ["Phosphat (tính theo P)", "mmol/L", "mg/dL", 3.097],
+  ["Acid uric", "µmol/L", "mg/dL", 1 / 59.48],
+  ["Lactate", "mmol/L", "mg/dL", 9.008],
+  ["Albumin / Hemoglobin", "g/L", "g/dL", 0.1]
+
+];
+
+function conversionHTML() {
+
+  return `
+
+    <div class="mc-box">
+
+      <h3>Máy tính quy đổi đơn vị</h3>
+
+      <div class="mc-field">
+
+        <label for="mcAnalyte">Chỉ số</label>
+
+        <select id="mcAnalyte"
+          class="mc-select"
+          onchange="MC.changeConversion()">
+
+          ${CONVERSIONS.map((x, i) => `
+            <option value="${i}">${esc(x[0])}</option>
+          `).join("")}
+
+        </select>
+
+      </div>
+
+      <div class="mc-grid">
+
+        <label class="mc-field">
+
+          <span id="mcUnitA">mmol/L</span>
+
+          <input type="number"
+            class="mc-input"
+            id="mcValueA"
+            min="0"
+            step="any"
+            oninput="MC.convert('A')">
+
+        </label>
+
+        <label class="mc-field">
+
+          <span id="mcUnitB">mg/dL</span>
+
+          <input type="number"
+            class="mc-input"
+            id="mcValueB"
+            min="0"
+            step="any"
+            oninput="MC.convert('B')">
+
+        </label>
+
+      </div>
+
+      <div class="mc-muted">
+        Nhập một trong hai ô để tự động quy đổi.
+      </div>
+
+    </div>
+
+    <div class="mc-table-wrap">
+
+      <table class="mc-table">
+
+        <tr>
+          <th>Chỉ số</th>
+          <th>Đơn vị ban đầu</th>
+          <th>Hệ số nhân</th>
+          <th>Đơn vị đích</th>
+        </tr>
+
+        ${CONVERSIONS.map(x => `
+          <tr>
+            <td>${esc(x[0])}</td>
+            <td>${x[1]}</td>
+            <td>× ${formatNumber(x[3], 6)}</td>
+            <td>${x[2]}</td>
+          </tr>
+        `).join("")}
+
+      </table>
+
+    </div>
+
+    <div class="mc-note">
+      BUN là lượng nitơ trong ure. Khi làm bài cần phân biệt
+      BUN mg/dL với ure mg/dL.
+    </div>
+
+  `;
+
+}
+
+function changeConversion() {
+
+  const x = CONVERSIONS[Number($("mcAnalyte").value)];
+
+  $("mcUnitA").textContent = x[1];
+  $("mcUnitB").textContent = x[2];
+
+  $("mcValueA").value = "";
+  $("mcValueB").value = "";
+
+}
+
+function convert(direction) {
+
+  const x = CONVERSIONS[Number($("mcAnalyte").value)];
+
+  const from = direction === "A"
+    ? $("mcValueA") : $("mcValueB");
+
+  const to = direction === "A"
+    ? $("mcValueB") : $("mcValueA");
+
+  if (from.value === "" ||
+      !Number.isFinite(from.valueAsNumber) ||
+      from.valueAsNumber < 0) {
+
+    to.value = "";
+    return;
+
+  }
+
+  const result = direction === "A"
+    ? from.valueAsNumber * x[3]
+    : from.valueAsNumber / x[3];
+
+  to.value = Number(result.toFixed(5));
+
+}
+
+/* =====================================================
+   K. CÔNG THỨC LÂM SÀNG
+===================================================== */
+
+const FORMULAS = [
+
+  {
+    name: "1. Công thức Winter",
+    formula: "PaCO₂ dự kiến = 1,5 × HCO₃⁻ + 8 ± 2",
+    note: "Áp dụng trong toan chuyển hóa. PaCO₂ thực tế cao hơn khoảng dự kiến gợi ý kèm toan hô hấp, thấp hơn gợi ý kèm kiềm hô hấp.",
+    fields: ["HCO₃⁻ (mmol/L)"],
+    calc: ([h]) =>
+      `${formatNumber(1.5*h+6)} – ${formatNumber(1.5*h+10)} mmHg`
+  },
+
+  {
+    name: "2. Anion gap",
+    formula: "AG = Na⁺ − (Cl⁻ + HCO₃⁻)",
+    note: "Không tính kali. Khoảng thường dùng 8–12 mmol/L, phụ thuộc phương pháp xét nghiệm và albumin.",
+    fields: ["Na⁺ (mmol/L)", "Cl⁻ (mmol/L)", "HCO₃⁻ (mmol/L)"],
+    calc: ([na, cl, h]) =>
+      `${formatNumber(na-cl-h)} mmol/L`
+  },
+
+  {
+    name: "3. Anion gap hiệu chỉnh theo albumin",
+    formula: "AGhc = AG + 0,25 × (40 − Albumin g/L)",
+    note: "Giảm albumin có thể che lấp tình trạng tăng anion gap.",
+    fields: ["AG (mmol/L)", "Albumin (g/L)"],
+    calc: ([ag, alb]) =>
+      `${formatNumber(ag+0.25*(40-alb))} mmol/L`
+  },
+
+  {
+    name: "4. Áp lực thẩm thấu hiệu dụng",
+    formula: "ALTT hiệu dụng = 2 × Na⁺ đo + Glucose (mmol/L)",
+    note: "Không cộng ure. Dùng natri đo được, tránh cộng thêm tác động của glucose hai lần.",
+    fields: ["Na⁺ đo (mmol/L)", "Glucose (mmol/L)"],
+    calc: ([na, g]) =>
+      `${formatNumber(2*na+g)} mOsm/kg`
+  },
+
+  {
+    name: "5. Áp lực thẩm thấu toàn phần ước tính",
+    formula: "ALTT = 2 × Na⁺ + Glucose + Ure",
+    note: "Cả ba thông số đều tính bằng mmol/L.",
+    fields: ["Na⁺ (mmol/L)", "Glucose (mmol/L)", "Ure (mmol/L)"],
+    calc: ([na, g, u]) =>
+      `${formatNumber(2*na+g+u)} mOsm/kg`
+  },
+
+  {
+    name: "6. Natri hiệu chỉnh khi tăng glucose",
+    formula: "Na⁺hc = Na⁺ đo + 1,6 × (Glucose mg/dL − 100)/100",
+    note: "Công thức Katz. Hệ số 2,4 cũng được sử dụng trong một số tình huống tăng glucose nặng. Đây là giá trị ước tính.",
+    fields: ["Na⁺ đo (mmol/L)", "Glucose (mmol/L)"],
+    calc: ([na, g]) => {
+
+      if (g <= 100/18) {
+        return "Không có tăng glucose cần hiệu chỉnh theo công thức này.";
+      }
+
+      return `Hệ số 1,6: ${
+        formatNumber(na+1.6*(g*18-100)/100)
+      } mmol/L · Hệ số 2,4: ${
+        formatNumber(na+2.4*(g*18-100)/100)
+      } mmol/L`;
+
+    }
+  },
+
+  {
+    name: "7. Calci toàn phần hiệu chỉnh",
+    formula: "CaHC = Ca đo + 0,02 × (40 − Albumin g/L)",
+    note: "Ước tính trong giảm albumin. Có thể thiếu chính xác ở bệnh nhân nặng hoặc suy thận. Ưu tiên calci ion hóa khi có chỉ định.",
+    fields: ["Calci toàn phần (mmol/L)", "Albumin (g/L)"],
+    calc: ([ca, alb]) =>
+      `${formatNumber(ca+0.02*(40-alb))} mmol/L`
+  },
+
+  {
+    name: "8. Tỷ số P/F",
+    formula: "P/F = PaO₂ / FiO₂",
+    note: "Nhập FiO₂ theo phần trăm. Ví dụ khí phòng nhập 21. Cần kết hợp các tiêu chuẩn khác khi đánh giá ARDS.",
+    fields: ["PaO₂ (mmHg)", "FiO₂ (%)"],
+    calc: ([p, f]) => {
+
+      if (f < 21 || f > 100) {
+        return "FiO₂ cần nằm trong khoảng 21–100%.";
+      }
+
+      return `${formatNumber(p/(f/100))} mmHg`;
+
+    }
+  },
+
+  {
+    name: "9. Huyết áp động mạch trung bình",
+    formula: "MAP ≈ (HATT + 2 × HATTr)/3",
+    note: "Ước tính thường dùng khi nhịp tim không quá nhanh.",
+    fields: ["HATT (mmHg)", "HATTr (mmHg)"],
+    calc: ([s, d]) => {
+
+      if (s < d) return "Kiểm tra lại huyết áp.";
+
+      return `${formatNumber((s+2*d)/3)} mmHg`;
+
+    }
+  },
+
+  {
+    name: "10. Chỉ số sốc",
+    formula: "Shock index = Tần số tim / HATT",
+    note: "Có giá trị hỗ trợ nhận diện bất ổn huyết động. Cần lưu ý thuốc chẹn beta và tình trạng nền.",
+    fields: ["Tần số tim (lần/phút)", "HATT (mmHg)"],
+    calc: ([hr, sbp]) =>
+      sbp > 0
+        ? formatNumber(hr/sbp)
+        : "HATT phải lớn hơn 0."
+  },
+
+  {
+    name: "11. Chỉ số khối cơ thể",
+    formula: "BMI = Cân nặng (kg) / Chiều cao² (m²)",
+    note: "Ô nhập chiều cao sử dụng cm.",
+    fields: ["Cân nặng (kg)", "Chiều cao (cm)"],
+    calc: ([w, h]) =>
+      h > 0
+        ? `${formatNumber(w/Math.pow(h/100,2))} kg/m²`
+        : "Chiều cao phải lớn hơn 0."
+  }
+
+];
+
+function formulasHTML() {
+
+  return FORMULAS.map((x, i) => `
+
+    <details class="mc-box" ${i === 0 ? "open" : ""}>
+
+      <summary style="
+        cursor:pointer;
+        font-weight:bold;
+        font-size:19px;
+        color:#194e82">
+        ${esc(x.name)}
+      </summary>
+
+      <div class="mc-formula">${esc(x.formula)}</div>
+
+      <p>${esc(x.note)}</p>
+
+      <div class="mc-grid">
+
+        ${x.fields.map((label, j) => `
+
+          <label class="mc-field">
+
+            ${esc(label)}
+
+            <input type="number"
+              class="mc-input"
+              id="mcF_${i}_${j}"
+              step="any"
+              oninput="MC.calculate(${i})">
+
+          </label>
+
+        `).join("")}
+
+      </div>
+
+      <div class="mc-result" id="mcFR_${i}" aria-live="polite">
+        Nhập đủ thông số để tính kết quả.
+      </div>
+
+    </details>
+
+  `).join("");
+
+}
+
+function calculate(index) {
+
+  const item = FORMULAS[index];
+
+  const values = item.fields.map((_, j) =>
+    $(`mcF_${index}_${j}`).valueAsNumber
+  );
+
+  const result = $(`mcFR_${index}`);
+
+  if (values.some(v => !Number.isFinite(v))) {
+    result.textContent = "Nhập đủ thông số để tính kết quả.";
+    return;
+  }
+
+  if (values.some((v, j) =>
+    v < 0 && !(index === 2 && j === 0)
+  )) {
+    result.textContent = "Kiểm tra lại thông số đã nhập.";
+    return;
+  }
+
+  result.textContent = "Kết quả: " + item.calc(values);
+
+}
+
+/* =====================================================
+   L. THANG ĐIỂM LÂM SÀNG
+===================================================== */
+
+const SCORES = [
+
+  {
+    name: "Child–Pugh",
+    desc: "Đánh giá mức độ suy chức năng gan trong xơ gan.",
+    type: "select",
+    items: [
+
+      ["Bilirubin toàn phần (mg/dL)", [
+        ["<2", 1],
+        ["2–3", 2],
+        [">3", 3]
+      ]],
+
+      ["Albumin (g/L)", [
+        [">35", 1],
+        ["28–35", 2],
+        ["<28", 3]
+      ]],
+
+      ["INR", [
+        ["<1,7", 1],
+        ["1,7–2,3", 2],
+        [">2,3", 3]
+      ]],
+
+      ["Cổ trướng", [
+        ["Không", 1],
+        ["Nhẹ, kiểm soát được", 2],
+        ["Vừa–nặng, khó kiểm soát", 3]
+      ]],
+
+      ["Bệnh não gan", [
+        ["Không", 1],
+        ["Độ I–II", 2],
+        ["Độ III–IV", 3]
+      ]]
+
+    ],
+
+    interpretation:
+      "5–6 điểm: Child A | 7–9 điểm: Child B | 10–15 điểm: Child C.",
+
+    result: s =>
+      s <= 6 ? "Child A" :
+      s <= 9 ? "Child B" :
+      "Child C"
+  },
+
+  {
+    name: "CURB-65",
+    desc: "Phân tầng nguy cơ tử vong ở người lớn bị viêm phổi cộng đồng.",
+    type: "check",
+
+    items: [
+      ["Rối loạn ý thức mới xuất hiện", 1],
+      ["Ure >7 mmol/L", 1],
+      ["Tần số thở ≥30 lần/phút", 1],
+      ["HATT <90 hoặc HATTr ≤60 mmHg", 1],
+      ["Tuổi ≥65", 1]
+    ],
+
+    interpretation:
+      "0–1 điểm: nguy cơ thấp | 2 điểm: trung bình | 3–5 điểm: cao.",
+
+    result: s =>
+      s <= 1 ? "Nguy cơ thấp" :
+      s === 2 ? "Nguy cơ trung bình" :
+      "Nguy cơ cao"
+  },
+
+  {
+    name: "Wells — Thuyên tắc động mạch phổi",
+    desc: "Ước tính xác suất lâm sàng trước xét nghiệm theo mô hình hai mức.",
+    type: "check",
+
+    items: [
+      ["Có dấu hiệu lâm sàng huyết khối tĩnh mạch sâu", 3],
+      ["Chẩn đoán khác ít phù hợp hơn thuyên tắc phổi", 3],
+      ["Tần số tim >100 lần/phút", 1.5],
+      ["Bất động >3 ngày hoặc phẫu thuật trong 4 tuần qua", 1.5],
+      ["Tiền sử DVT hoặc PE", 1.5],
+      ["Ho ra máu", 1],
+      ["Ung thư đang điều trị, điều trị trong 6 tháng qua hoặc chăm sóc giảm nhẹ", 1]
+    ],
+
+    interpretation:
+      "≤4 điểm: PE ít khả năng | >4 điểm: PE có khả năng. Không dùng đơn độc để loại trừ PE.",
+
+    result: s =>
+      s > 4 ? "PE có khả năng" : "PE ít khả năng"
+  },
+
+  {
+    name: "Wells — Huyết khối tĩnh mạch sâu",
+    desc: "Đánh giá xác suất DVT chi dưới theo mô hình hai mức.",
+    type: "check",
+
+    items: [
+      ["Ung thư hoạt động", 1],
+      ["Liệt, yếu hoặc bó bột chi dưới gần đây", 1],
+      ["Nằm giường ≥3 ngày hoặc đại phẫu trong 12 tuần qua cần gây mê toàn thân hoặc gây tê vùng", 1],
+      ["Đau khu trú dọc hệ tĩnh mạch sâu", 1],
+      ["Sưng toàn bộ chân", 1],
+      ["Chu vi bắp chân lớn hơn bên đối diện ≥3 cm, đo dưới lồi củ chày 10 cm", 1],
+      ["Phù ấn lõm giới hạn ở chân có triệu chứng", 1],
+      ["Tĩnh mạch nông bàng hệ không do giãn tĩnh mạch", 1],
+      ["Tiền sử DVT đã được xác nhận", 1],
+      ["Chẩn đoán khác có khả năng tương đương DVT trở lên", -2]
+    ],
+
+    interpretation:
+      "<2 điểm: DVT ít khả năng | ≥2 điểm: DVT có khả năng.",
+
+    result: s =>
+      s >= 2 ? "DVT có khả năng" : "DVT ít khả năng"
+  },
+
+  {
+    name: "Burch–Wartofsky — Cơn bão giáp",
+    desc: "Công cụ hỗ trợ đánh giá cơn bão giáp. Mốc nhiệt độ sử dụng °F theo thang điểm gốc, kèm °C xấp xỉ.",
+    type: "select",
+
+    items: [
+
+      ["Nhiệt độ", [
+        ["<99°F (<37,2°C)", 0],
+        ["99–99,9°F (37,2–37,7°C)", 5],
+        ["100–100,9°F (37,8–38,2°C)", 10],
+        ["101–101,9°F (38,3–38,8°C)", 15],
+        ["102–102,9°F (38,9–39,3°C)", 20],
+        ["103–103,9°F (39,4–39,9°C)", 25],
+        ["≥104°F (≥40°C)", 30]
+      ]],
+
+      ["Rối loạn thần kinh trung ương", [
+        ["Không", 0],
+        ["Kích thích nhẹ", 10],
+        ["Mê sảng, loạn thần, ngủ lịm nhiều", 20],
+        ["Co giật hoặc hôn mê", 30]
+      ]],
+
+      ["Tiêu hóa – Gan", [
+        ["Không", 0],
+        ["Buồn nôn, nôn, tiêu chảy hoặc đau bụng", 10],
+        ["Vàng da không giải thích được", 20]
+      ]],
+
+      ["Tần số tim (lần/phút)", [
+        ["<90", 0],
+        ["90–109", 5],
+        ["110–119", 10],
+        ["120–129", 15],
+        ["130–139", 20],
+        ["≥140", 25]
+      ]],
+
+      ["Suy tim", [
+        ["Không", 0],
+        ["Nhẹ, phù mắt cá", 5],
+        ["Vừa, ran ẩm hai đáy phổi", 10],
+        ["Nặng, phù phổi", 15]
+      ]],
+
+      ["Rung nhĩ", [
+        ["Không", 0],
+        ["Có", 10]
+      ]],
+
+      ["Yếu tố khởi phát", [
+        ["Không", 0],
+        ["Có", 10]
+      ]]
+
+    ],
+
+    interpretation:
+      "<25 điểm: ít gợi ý | 25–44 điểm: nguy cơ cơn bão giáp | ≥45 điểm: rất gợi ý cơn bão giáp.",
+
+    result: s =>
+      s >= 45 ? "Rất gợi ý cơn bão giáp" :
+      s >= 25 ? "Gợi ý nguy cơ cơn bão giáp" :
+      "Ít gợi ý cơn bão giáp"
+  }
+
+];
+
+function scoreHTML() {
+
+  return `
+
+    <div class="mc-note">
+      Các thang điểm hỗ trợ lập luận lâm sàng.
+      Kết quả phụ thuộc dữ kiện đầu vào và không thay thế
+      đánh giá toàn diện người bệnh.
+    </div>
+
+    ${SCORES.map((score, i) => `
+
+      <details class="mc-box">
+
+        <summary style="
+          cursor:pointer;
+          font-size:19px;
+          font-weight:bold;
+          color:#194e82">
+
+          ${esc(score.name)}
+
+        </summary>
+
+        <p>${esc(score.desc)}</p>
+
+        ${score.type === "check"
+
+          ? score.items.map(([label, points], j) => `
+
+            <label class="mc-check">
+
+              <input type="checkbox"
+                id="mcS_${i}_${j}"
+                onchange="MC.calculateScoreTool(${i})">
+
+              <span style="flex:1">
+                ${esc(label)}
+              </span>
+
+              <strong>
+                ${points > 0 ? "+" : ""}${points}
+              </strong>
+
+            </label>
+
+          `).join("")
+
+          : score.items.map(([label, options], j) => `
+
+            <label class="mc-field">
+
+              <strong>${esc(label)}</strong>
+
+              <select class="mc-select"
+                id="mcS_${i}_${j}"
+                onchange="MC.calculateScoreTool(${i})">
+
+                <option value="">Chọn mức độ</option>
+
+                ${options.map(([text, points]) => `
+
+                  <option value="${points}">
+                    ${esc(text)} — ${points} điểm
+                  </option>
+
+                `).join("")}
+
+              </select>
+
+            </label>
+
+          `).join("")
+
+        }
+
+        <p class="mc-muted">
+          ${esc(score.interpretation)}
+        </p>
+
+        <div class="mc-result" id="mcSR_${i}">
+
+          ${score.type === "check"
+            ? `0 điểm — ${esc(score.result(0))}`
+            : "Chọn đủ các tiêu chí để tính điểm."}
+
+        </div>
+
+      </details>
+
+    `).join("")}
+
+    ${lightHTML()}
+
+  `;
+
+}
+
+function calculateScoreTool(index) {
+
+  const score = SCORES[index];
+
+  let total = 0;
+  let missing = false;
+
+  score.items.forEach((item, j) => {
+
+    const el = $(`mcS_${index}_${j}`);
+
+    if (score.type === "check") {
+
+      if (el.checked) total += item[1];
+
+    } else {
+
+      if (el.value === "") {
+        missing = true;
+      } else {
+        total += Number(el.value);
+      }
+
+    }
+
+  });
+
+  $(`mcSR_${index}`).textContent = missing
+
+    ? "Chọn đủ các tiêu chí để tính điểm."
+
+    : `${formatNumber(total)} điểm — ${score.result(total)}`;
+
+}
+
+/* =====================================================
+   M. TIÊU CHUẨN LIGHT
+===================================================== */
+
+function lightHTML() {
+
+  const fields = [
+    "Protein dịch màng phổi (g/L)",
+    "Protein huyết thanh (g/L)",
+    "LDH dịch màng phổi (U/L)",
+    "LDH huyết thanh (U/L)",
+    "Giới hạn trên bình thường LDH huyết thanh (U/L)"
+  ];
+
+  return `
+
+    <details class="mc-box">
+
+      <summary style="
+        cursor:pointer;
+        font-size:19px;
+        font-weight:bold;
+        color:#194e82">
+        Tiêu chuẩn Light — Tràn dịch màng phổi
+      </summary>
+
+      <p>Dịch tiết khi đạt ít nhất 1 trong 3 tiêu chuẩn.</p>
+
+      <ol>
+        <li>Protein dịch / Protein máu >0,5.</li>
+        <li>LDH dịch / LDH máu >0,6.</li>
+        <li>
+          LDH dịch >2/3 giới hạn trên bình thường
+          của LDH huyết thanh.
+        </li>
+      </ol>
+
+      <div class="mc-grid">
+
+        ${fields.map((label, i) => `
+
+          <label class="mc-field">
+
+            ${label}
+
+            <input class="mc-input"
+              type="number"
+              min="0"
+              step="any"
+              id="mcLight${i}"
+              oninput="MC.light()">
+
+          </label>
+
+        `).join("")}
+
+      </div>
+
+      <div id="mcLightResult" class="mc-result">
+        Nhập đủ thông số để phân loại.
+      </div>
+
+      <p class="mc-muted">
+        Lưu ý dịch thấm ở bệnh nhân suy tim đã dùng lợi tiểu
+        có thể bị phân loại thành dịch tiết.
+      </p>
+
+    </details>
+
+  `;
+
+}
+
+function calculateLight() {
+
+  const values = [0,1,2,3,4].map(i =>
+    $("mcLight" + i).valueAsNumber
+  );
+
+  const out = $("mcLightResult");
+
+  if (values.some(x => !Number.isFinite(x))) {
+    out.textContent = "Nhập đủ thông số để phân loại.";
+    return;
+  }
+
+  const [pf, ps, lf, ls, upper] = values;
+
+  if (
+    values.some(v => v < 0) ||
+    ps <= 0 ||
+    ls <= 0 ||
+    upper <= 0
+  ) {
+
+    out.textContent = "Kiểm tra lại thông số đầu vào.";
+    return;
+
+  }
+
+  const criteria = [
+    pf / ps > 0.5,
+    lf / ls > 0.6,
+    lf > 2 * upper / 3
+  ];
+
+  const count = criteria.filter(Boolean).length;
+
+  out.innerHTML = `
+
+    Protein dịch/máu = ${formatNumber(pf/ps, 3)}
+    ${criteria[0] ? "✓" : "✗"}
+
+    <br>
+
+    LDH dịch/máu = ${formatNumber(lf/ls, 3)}
+    ${criteria[1] ? "✓" : "✗"}
+
+    <br>
+
+    Ngưỡng LDH dịch = ${formatNumber(2*upper/3)} U/L
+    ${criteria[2] ? "✓" : "✗"}
+
+    <br><br>
+
+    Đạt ${count}/3 tiêu chuẩn —
+    ${count ? "DỊCH TIẾT" : "DỊCH THẤM theo Light"}
+
+  `;
+
+}
+
+/* =====================================================
+   N. GIAO DIỆN TRA CỨU
+===================================================== */
+
+function reference(tab = activeRefTab) {
+
+  activeRefTab = tab;
+
+  const tabs = [
+    ["lab", "🧪 Xét nghiệm"],
+    ["convert", "⇄ Quy đổi đơn vị"],
+    ["formula", "🧮 Công thức"],
+    ["score", "📋 Thang điểm"]
+  ];
+
+  const content = {
+
+    lab: labHTML,
+    convert: conversionHTML,
+    formula: formulasHTML,
+    score: scoreHTML
+
+  };
+
+  showDialog("📏 Trị số chuẩn & Công thức", `
+
+    <div class="mc-tabs">
+
+      ${tabs.map(([key, name]) => `
+
+        <button
+          class="mc-btn ${key === tab ? "mc-active" : ""}"
+          onclick="MC.reference('${key}')">
+
+          ${name}
+
+        </button>
+
+      `).join("")}
+
+    </div>
+
+    ${content[tab]()}
+
+    <div class="mc-muted" style="
+      border-top:1px solid #dbe5ef;
+      padding-top:12px;
+      margin-top:20px">
+
+      Tài liệu phục vụ học tập và luyện thi Nội trú HMU 2028.
+      Tham khảo MSD Manual, NICE NG158, NICE NG250,
+      Endotext và các khoảng xét nghiệm người lớn.
+
+    </div>
+
+  `);
+
+}
+
+/* =====================================================
+   O. ĐỒNG BỘ VỚI WEBSITE GỐC
+===================================================== */
+
+function refreshAll() {
+
+  updateReviewCount();
+
+  if (currentView === "practice") {
+    updateScoreDisplay();
+  }
+
+  refreshTimer();
+
+}
+
+renderPractice = function() {
+
+  originalRenderPractice();
+
+  refreshAll();
+
+};
+
+goStep = function(i) {
+
+  originalGoStep(i);
+
+  renderClsAccordion();
+
+  updateScoreDisplay();
+  refreshTimer();
+
+};
+
+setView = function(view) {
+
+  originalSetView(view);
+
+  refreshAll();
+
+};
+
+/* Xóa bài làm vẫn giữ lịch sử và dấu sao */
+
+clearWholeCase = function() {
+
+  if (isLocked()) {
+    toast("Hãy kết thúc thi trước khi xóa bài làm.");
+    return;
+  }
+
+  if (!confirm(
+    "Xóa nội dung bài làm hiện tại?\n\n" +
+    "Lịch sử điểm và dấu sao sẽ được giữ lại."
+  )) return;
+
+  const oldState = getCaseState();
+
+  const store = loadStore();
+
+  store[currentCaseId] = {
+
+    guided: {},
+    essays: {},
+    maps: {},
+    ordered: [],
+    orderRoles: {},
+    rubricChecked: {},
+
+    mcHistory: oldState.mcHistory || [],
+    mcStarred: Boolean(oldState.mcStarred)
+
+  };
+
+  saveStore(store);
+
+  answerVisible = false;
+
+  renderPractice();
+
+  toast("Đã xóa bài làm. Lịch sử điểm được giữ lại.");
+
+};
+
+/* Đồng hồ tiếp tục chạy sau khi chuyển tab hoặc tải lại */
+
+setInterval(refreshTimer, 1000);
+
+document.addEventListener("visibilitychange", () => {
+
+  if (!document.hidden) refreshAll();
+
+});
+
+window.addEventListener("storage", event => {
+
+  if (
+    event.key === STORAGE_KEY ||
+    event.key === TIMER_KEY
+  ) {
+
+    if (isLocked()) {
+      answerVisible = false;
+      renderAnswerPanel();
+      renderClsAccordion();
+    }
+
+    refreshAll();
+
+  }
+
+});
+
+/* =====================================================
+   P. CÔNG KHAI CÁC HÀM GIAO DIỆN
+===================================================== */
+
+window.MC = {
+
+  close: closeDialog,
+
+  start: startExam,
+  finish: finishExam,
+
+  star: toggleStar,
+  saveScore,
+  history,
+
+  stats,
+  review,
+
+  reviewFilter(value) {
+    activeReviewFilter = value;
+    renderReview();
+  },
+
+  reviewSpec(value) {
+    activeReviewSpec = value;
+    renderReview();
+  },
+
+  openCaseAt(index) {
+
+    const selected = cases[index];
+
+    if (!selected) return;
+
+    closeDialog();
+
+    openCase(selected.id);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  },
+
+  reference,
+  searchLab,
+
+  changeConversion,
+  convert,
+
+  calculate,
+  calculateScoreTool,
+
+  light: calculateLight
+
+};
+
+/* Khởi động sau khi nạp mã nguồn gốc */
+
+refreshAll();
+
+})();
+</script>
+<!-- ======================================
+     FONT CHỮ BE VIETNAM PRO
+     MEDCASE STUDIO - HMU 2028
+======================================= -->
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+/* 1. Font chữ toàn bộ website */
+
+body,
+button,
+input,
+select,
+textarea,
+.btn,
+.node-input,
+table,
+dialog {
+    font-family: "Be Vietnam Pro",
+                 "Segoe UI",
+                 Arial,
+                 sans-serif !important;
+}
+
+/* 2. Nội dung chung */
+
+body {
+    font-size: 16px !important;
+    font-weight: 400;
+    line-height: 1.75 !important;
+    letter-spacing: 0;
+}
+
+/* 3. Tiêu đề */
+
+h1 {
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    line-height: 1.4;
+}
+
+h2 {
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    line-height: 1.4;
+}
+
+h3 {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+}
+
+h4 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+/* 4. Bệnh sử và nội dung lâm sàng */
+
+.info-row,
+.answer-detail,
+.rubric-list li,
+.pitfall-box,
+#caseDemo,
+#stepPromptSub {
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+}
+
+/* 5. Ô nhập bài làm */
+
+textarea,
+.node-input,
+input[type="text"] {
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+    font-weight: 400 !important;
+}
+
+/* 6. Nút chức năng */
+
+button,
+.btn,
+.mc-btn,
+select {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+/* 7. Bảng cận lâm sàng */
+
+table th,
+table td,
+.lab-table th,
+.lab-table td,
+.mc-table th,
+.mc-table td {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+
+table th {
+    font-weight: 600 !important;
+}
+
+/* 8. Đồng hồ đếm ngược */
+
+.mc-clock {
+    font-size: 28px !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 9. Chữ đậm */
+
+strong,
+b {
+    font-weight: 600 !important;
+}
+
+/* 10. Chú thích và nhãn nhỏ */
+
+.vital-label,
+.mini-tag,
+.pill,
+.mc-muted {
+    font-size: 13px !important;
+}
+
+/* 11. Cửa sổ tra cứu */
+
+.mc-dialog {
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+}
+
+.mc-formula {
+    font-size: 17px !important;
+    font-weight: 600 !important;
+}
+
+.mc-result {
+    font-size: 16px !important;
+}
+
+</style>
+<!-- =========================================================
+     PATCH BỔ SUNG:
+     1) Phóng to khung nhập bài làm (Khung tư duy & Tự luận)
+     2) Ẩn tag khỏi giao diện (giữ ngầm cho tìm kiếm/phân loại)
+========================================================== -->
+<style>
+  /* 1. Ẩn tag ở cả Thư viện và màn làm bài */
+  .tile-tags,
+  #caseTagsInline {
+    display: none !important;
+  }
+
+  /* 2. Thanh tiêu đề & nút phóng to khung nhập */
+  .mc-field-head,
+  .mc-essay-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .mc-field-head label {
+    margin-bottom: 0 !important;
+    flex: 1;
+  }
+  .mc-essay-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    align-self: center;
+  }
+  .mc-zoom-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e3a8a;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+  .mc-zoom-btn:hover {
+    background: #eef2ff;
+    border-color: #93c5fd;
+  }
+
+  /* 3. Nền tối & chế độ phóng to toàn màn hình */
+  #mcZoomBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+    z-index: 140;
+  }
+  body.mc-zoom-open {
+    overflow: hidden;
+  }
+  .guided-field.mc-zoomed,
+  #essayPane.mc-zoomed {
+    position: fixed !important;
+    inset: 22px !important;
+    z-index: 150 !important;
+    background: #ffffff !important;
+    border: 2px solid #93c5fd !important;
+    border-radius: 16px !important;
+    padding: 20px 24px !important;
+    margin: 0 !important;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.32) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .guided-field.mc-zoomed .mc-field-head label,
+  #essayPane.mc-zoomed .mc-essay-label {
+    font-size: 17px !important;
+    color: #0f172a !important;
+  }
+  .guided-field.mc-zoomed .guided-hint {
+    font-size: 13.5px !important;
+    margin-bottom: 10px !important;
+  }
+  .guided-field.mc-zoomed textarea,
+  #essayPane.mc-zoomed textarea.essay-box {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    resize: none !important;
+    padding: 16px 18px !important;
+    font-size: 17px !important;
+    line-height: 1.8 !important;
+    border-color: #93c5fd !important;
+  }
+  .guided-field.mc-zoomed .mc-zoom-btn,
+  #essayPane.mc-zoomed .mc-zoom-btn {
+    background: #fff1f2;
+    color: #b91c1c;
+    border-color: #fecdd3;
+    padding: 5px 12px;
+    font-size: 13.5px !important;
+  }
+  .mc-zoom-hint {
+    display: none;
+    font-size: 12.5px;
+    color: #64748b;
+    margin-top: 8px;
+    text-align: right;
+  }
+  .guided-field.mc-zoomed .mc-zoom-hint,
+  #essayPane.mc-zoomed .mc-zoom-hint {
+    display: block;
+  }
+
+  @media (max-width: 720px) {
+    .guided-field.mc-zoomed,
+    #essayPane.mc-zoomed {
+      inset: 10px !important;
+      padding: 14px !important;
+      border-radius: 12px !important;
+    }
+  }
+</style>
+
+<div id="mcZoomBackdrop" class="hidden"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const backdrop = document.getElementById("mcZoomBackdrop");
+  let zoomedEl = null;
+
+  function closeZoom() {
+    if (!zoomedEl) return;
+    zoomedEl.classList.remove("mc-zoomed");
+    const btn = zoomedEl.querySelector(".mc-zoom-btn");
+    if (btn) btn.textContent = "⛶ Phóng to";
+    zoomedEl = null;
+    backdrop.classList.add("hidden");
+    document.body.classList.remove("mc-zoom-open");
+  }
+
+  function toggleZoom(el) {
+    if (!el) return;
+    if (zoomedEl === el) {
+      closeZoom();
+      return;
+    }
+    closeZoom();
+    zoomedEl = el;
+    el.classList.add("mc-zoomed");
+    const btn = el.querySelector(".mc-zoom-btn");
+    if (btn) btn.textContent = "✕ Thu nhỏ (Esc)";
+    backdrop.classList.remove("hidden");
+    document.body.classList.add("mc-zoom-open");
+    const ta = el.querySelector("textarea");
+    if (ta) ta.focus();
+  }
+
+  backdrop.addEventListener("click", closeZoom);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && zoomedEl) {
+      e.preventDefault();
+      closeZoom();
+    }
+  });
+
+  // Gắn nút phóng to vào từng ô Khung tư duy
+  function attachGuidedZoomButtons() {
+    document.querySelectorAll("#guidedPane .guided-field").forEach((field) => {
+      if (field.querySelector(".mc-zoom-btn")) return;
+      const lbl = field.querySelector("label");
+      if (!lbl) return;
+
+      const head = document.createElement("div");
+      head.className = "mc-field-head";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mc-zoom-btn";
+      btn.textContent = "⛶ Phóng to";
+      btn.title = "Phóng to khung nhập bài (nhấn Esc để thu nhỏ)";
+      btn.addEventListener("click", () => toggleZoom(field));
+
+      lbl.parentNode.insertBefore(head, lbl);
+      head.appendChild(lbl);
+      head.appendChild(btn);
+
+      const hint = document.createElement("div");
+      hint.className = "mc-zoom-hint";
+      hint.textContent = "Đang tự động lưu • Nhấn Esc hoặc bấm vùng tối để thu nhỏ";
+      field.appendChild(hint);
+    });
+  }
+
+  // Gắn thanh phóng to cho ô Tự luận
+  function ensureEssayToolbar() {
+    const pane = document.getElementById("essayPane");
+    const ta = document.getElementById("essayInput");
+    if (!pane || !ta) return;
+
+    let bar = pane.querySelector(".mc-essay-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "mc-essay-bar";
+
+      const title = document.createElement("span");
+      title.className = "mc-essay-label";
+      title.id = "mcEssayStepLabel";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mc-zoom-btn";
+      btn.textContent = "⛶ Phóng to";
+      btn.title = "Phóng to khung tự luận (nhấn Esc để thu nhỏ)";
+      btn.addEventListener("click", () => toggleZoom(pane));
+
+      bar.appendChild(title);
+      bar.appendChild(btn);
+      pane.insertBefore(bar, ta);
+
+      const hint = document.createElement("div");
+      hint.className = "mc-zoom-hint";
+      hint.textContent = "Đang tự động lưu • Nhấn Esc hoặc bấm vùng tối để thu nhỏ";
+      pane.appendChild(hint);
+    }
+
+    const meta = (typeof STEP_META !== "undefined" && STEP_META[currentStep]) ? STEP_META[currentStep] : null;
+    const lbl = document.getElementById("mcEssayStepLabel");
+    if (lbl) lbl.textContent = meta ? `Bài tự luận — Bước ${currentStep + 1}: ${meta.short}` : "Bài tự luận";
+  }
+
+  // Xóa hẳn DOM hiển thị tag (dữ liệu c.tags vẫn giữ ngầm để hệ thống tìm kiếm/phân loại)
+  function hideTagNodes() {
+    document.querySelectorAll(".tile-tags").forEach((el) => el.remove());
+    const inline = document.getElementById("caseTagsInline");
+    if (inline) inline.innerHTML = "";
+  }
+
+  // Chỉnh gợi ý ô tìm kiếm để không nhắc tên bệnh gây lộ đề
+  const searchEl = document.getElementById("libSearch");
+  if (searchEl) {
+    searchEl.placeholder = "Tìm theo mã ca, tên ca, triệu chứng, từ khóa phân loại...";
+  }
+
+  // Bọc các hàm hiển thị gốc (giữ nguyên toàn bộ khóa lưu trữ)
+  const origRenderGuidedPane = renderGuidedPane;
+  renderGuidedPane = function () {
+    origRenderGuidedPane();
+    attachGuidedZoomButtons();
+  };
+
+  const origRenderWorkspace = renderWorkspace;
+  renderWorkspace = function () {
+    closeZoom();
+    origRenderWorkspace();
+    ensureEssayToolbar();
+    attachGuidedZoomButtons();
+  };
+
+  const origRenderLibrary = renderLibrary;
+  renderLibrary = function () {
+    origRenderLibrary();
+    hideTagNodes();
+  };
+
+  const origRenderHero = renderHero;
+  renderHero = function () {
+    origRenderHero();
+    hideTagNodes();
+  };
+
+  const origSwitchTab = switchTab;
+  switchTab = function (t) {
+    closeZoom();
+    origSwitchTab(t);
+    if (t === "essay") ensureEssayToolbar();
+    if (t === "guided") attachGuidedZoomButtons();
+  };
+
+  const origSetView = setView;
+  setView = function (v) {
+    closeZoom();
+    origSetView(v);
+    hideTagNodes();
+  };
+
+  // Áp dụng ngay
+  ensureEssayToolbar();
+  attachGuidedZoomButtons();
+  hideTagNodes();
+})();
+</script>
+<!-- =========================================================
+     PATCH ĐỒNG BỘ RIÊNG 2 THIẾT BỊ (GITHUB SECRET GIST)
+     Không chứa khóa trong code — chỉ nhập trên đúng máy của bạn
+========================================================== -->
+<style>
+  .mc-sync-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .mc-sync-row label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #16365d;
+  }
+  .mc-sync-status {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+    color: #334155;
+    margin: 12px 0;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+  .mc-sync-status.ok {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+  .mc-sync-status.err {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #9f1239;
+  }
+  .mc-sync-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .mc-sync-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .mc-sync-dot.on {
+    background: #10b981;
+  }
+</style>
+
+<dialog id="mcSyncDialog" class="mc-dialog" style="width:min(620px,94vw)">
+  <div class="mc-dialog-head">
+    <h2>☁️ Đồng bộ riêng (Laptop ↔ Điện thoại)</h2>
+    <button type="button" class="mc-btn mc-danger" onclick="MCSync.close()">✕ Đóng</button>
+  </div>
+  <div class="mc-dialog-body">
+    <div class="mc-note" style="margin-top:0">
+      Khóa chỉ lưu cục bộ trên <strong>đúng trình duyệt của máy này</strong>, không nằm trong file HTML. Người khác dùng chung web vẫn có dữ liệu riêng 100%.
+    </div>
+
+    <div class="mc-sync-row">
+      <label for="mcSyncDevice">Tên thiết bị này (để dễ nhận biết)</label>
+      <input id="mcSyncDevice" class="mc-input" placeholder="Ví dụ: Laptop Windows hoặc iPhone" />
+    </div>
+
+    <div class="mc-sync-row">
+      <label for="mcSyncGist">Gist ID (hoặc dán cả link Secret Gist)</label>
+      <input id="mcSyncGist" class="mc-input" placeholder="Ví dụ: https://gist.github.com/... hoặc mã a1b2c3..." />
+    </div>
+
+    <div class="mc-sync-row">
+      <label for="mcSyncToken">GitHub Token (quyền Account → Gists: Read &amp; write)</label>
+      <input id="mcSyncToken" class="mc-input" type="password" placeholder="github_pat_..." autocomplete="off" />
+    </div>
+
+    <label class="mc-check" style="border:none;padding:4px 0">
+      <input id="mcSyncIncludeCases" type="checkbox" checked />
+      <span>Đồng bộ cả <strong>kho case đã nạp</strong> (tắt nếu chỉ muốn đồng bộ bài làm &amp; điểm)</span>
+    </label>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="mc-btn mc-primary" onclick="MCSync.saveCfg()">💾 Lưu cấu hình máy này</button>
+      <button type="button" class="mc-btn" onclick="MCSync.checkRemote()">🔍 Kiểm tra bản trên Cloud</button>
+      <button type="button" class="mc-btn mc-danger" style="margin-left:auto" onclick="MCSync.clearCfg()">Gỡ khóa khỏi máy này</button>
+    </div>
+
+    <div id="mcSyncStatus" class="mc-sync-status">Chưa kiểm tra kết nối.</div>
+
+    <div class="mc-sync-actions">
+      <button type="button" id="mcPushBtn" class="mc-btn mc-primary" style="flex:1" onclick="MCSync.push()">⬆ Đẩy dữ liệu lên Cloud</button>
+      <button type="button" id="mcPullBtn" class="mc-btn mc-green" style="flex:1" onclick="MCSync.pull()">⬇ Kéo dữ liệu về máy</button>
+    </div>
+
+    <div class="mc-muted" style="margin-top:12px">
+      <strong>Mẹo dùng không bao giờ mất bài:</strong> Trước khi bắt đầu học trên máy mới → bấm <strong>⬇ Kéo về</strong>. Học xong rời máy → bấm <strong>⬆ Đẩy lên</strong>.
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  const CFG_KEY = "medcase_sync_cfg_v1";
+  const SYNC_TIMER_KEY = "medcase_hmu_exam_v1";
+  const API_BASE = "https://api.github.com/gists/";
+  const FILE_META = "medcase_meta.json";
+  const FILE_PROG = "medcase_progress.json";
+  const FILE_CASES = "medcase_cases.json";
+
+  // Thêm nút Đồng bộ lên thanh công cụ trên cùng
+  const topActions = document.querySelector(".top-actions");
+  if (topActions && !document.getElementById("mcSyncTopBtn")) {
+    topActions.insertAdjacentHTML(
+      "beforeend",
+      `<button id="mcSyncTopBtn" type="button" class="mc-btn" onclick="MCSync.open()" title="Đồng bộ riêng qua GitHub Secret Gist">
+        <span id="mcSyncDot" class="mc-sync-dot"></span> ☁️ Đồng bộ
+      </button>`
+    );
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  function loadCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(CFG_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+  function saveCfgObj(obj) {
+    localStorage.setItem(CFG_KEY, JSON.stringify(obj));
+    updateDot();
+  }
+  function updateDot() {
+    const cfg = loadCfg();
+    const dot = $("mcSyncDot");
+    if (dot) dot.classList.toggle("on", Boolean(cfg.gistId && cfg.token));
+  }
+  function extractGistId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    // Hỗ trợ dán cả URL gist.github.com/user/ID hoặc gist.githubusercontent.com/...
+    const m = s.match(/([a-f0-9]{20,40})/i);
+    return m ? m[1] : s.replace(/^\/+|\/+$/g, "");
+  }
+  function setStatus(msg, type = "") {
+    const el = $("mcSyncStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "mc-sync-status" + (type ? " " + type : "");
+  }
+  function setBusy(b) {
+    $("mcPushBtn").disabled = b;
+    $("mcPullBtn").disabled = b;
+  }
+  function fmtTime(ts) {
+    return ts ? new Date(ts).toLocaleString("vi-VN") : "Chưa rõ";
+  }
+  function readInputs() {
+    const old = loadCfg();
+    const device = $("mcSyncDevice").value.trim() || "Thiết bị";
+    const gistId = extractGistId($("mcSyncGist").value);
+    const token = $("mcSyncToken").value.trim();
+    const includeCases = $("mcSyncIncludeCases").checked;
+    return { ...old, device, gistId, token, includeCases };
+  }
+  function ghHeaders(token, withJson = false) {
+    const h = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (withJson) h["Content-Type"] = "application/json";
+    return h;
+  }
+  function mapHttpError(status) {
+    if (status === 401) return "Token không hợp lệ hoặc đã hết hạn (HTTP 401).";
+    if (status === 403) return "Token thiếu quyền Gists (Read & write) hoặc bị giới hạn (HTTP 403).";
+    if (status === 404) return "Không tìm thấy Gist ID hoặc Token không có quyền truy cập (HTTP 404).";
+    return `Lỗi kết nối GitHub (HTTP ${status}).`;
+  }
+  async function fetchGist(cfg) {
+    const res = await fetch(API_BASE + encodeURIComponent(cfg.gistId), {
+      method: "GET",
+      headers: ghHeaders(cfg.token),
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error(mapHttpError(res.status));
+    return res.json();
+  }
+  async function readGistFileJson(gistData, fileName) {
+    const f = gistData && gistData.files && gistData.files[fileName];
+    if (!f) return null;
+    let text = f.content || "";
+    // Nếu file > 1 MB GitHub API trả truncated: true -> tải bản đầy đủ qua raw_url
+    if (f.truncated && f.raw_url) {
+      const rawRes = await fetch(f.raw_url, { cache: "no-store" });
+      if (!rawRes.ok) throw new Error(`Không tải được toàn bộ file ${fileName} (raw_url HTTP ${rawRes.status}).`);
+      text = await rawRes.text();
+    }
+    if (!String(text).trim()) return null;
+    return JSON.parse(text);
+  }
+
+  function open() {
+    const cfg = loadCfg();
+    $("mcSyncDevice").value = cfg.device || (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Điện thoại" : "Laptop");
+    $("mcSyncGist").value = cfg.gistId || "";
+    $("mcSyncToken").value = cfg.token || "";
+    $("mcSyncIncludeCases").checked = cfg.includeCases !== false;
+
+    if (cfg.gistId && cfg.token) {
+      const last = cfg.lastSyncAt ? fmtTime(cfg.lastSyncAt) : "chưa đồng bộ";
+      setStatus(`Đã lưu cấu hình trên máy này.\nLần đồng bộ gần nhất trên máy này: ${last}`, "ok");
+    } else {
+      setStatus("Chưa nhập Gist ID và Token. Bạn nhập 1 lần duy nhất trên Laptop & Điện thoại của mình.");
+    }
+    const dlg = $("mcSyncDialog");
+    if (!dlg.open) dlg.showModal();
+  }
+  function close() {
+    $("mcSyncDialog").close();
+  }
+  function saveCfg() {
+    const cfg = readInputs();
+    if (!cfg.gistId || !cfg.token) {
+      setStatus("⚠️ Vui lòng nhập đủ cả Gist ID (hoặc link) và Token.", "err");
+      return;
+    }
+    $("mcSyncGist").value = cfg.gistId;
+    saveCfgObj(cfg);
+    setStatus(`✅ Đã lưu cấu hình cho "${cfg.device}" trên máy này.`, "ok");
+  }
+  function clearCfg() {
+    if (!confirm("Gỡ Gist ID & Token khỏi trình duyệt máy này? (Dữ liệu bài làm & kho case trên máy và trên Cloud KHÔNG bị xóa.)")) return;
+    localStorage.removeItem(CFG_KEY);
+    $("mcSyncGist").value = "";
+    $("mcSyncToken").value = "";
+    updateDot();
+    setStatus("Đã gỡ cấu hình đồng bộ khỏi máy này.");
+  }
+
+  async function checkRemote() {
+    const cfg = readInputs();
+    if (!cfg.gistId || !cfg.token) {
+      setStatus("⚠️ Hãy nhập đủ Gist ID và Token trước.", "err");
+      return;
+    }
+    setBusy(true);
+    setStatus("Đang kiểm tra kết nối tới GitHub Secret Gist...");
+    try {
+      const gist = await fetchGist(cfg);
+      const meta = await readGistFileJson(gist, FILE_META);
+      if (!meta || !meta.updatedAt) {
+        setStatus("✅ Kết nối thành công! Trên Cloud hiện chưa có bản đồng bộ nào — bạn hãy bấm [⬆ Đẩy dữ liệu lên Cloud] từ máy có nhiều dữ liệu nhất.", "ok");
+      } else {
+        setStatus(
+          `✅ Kết nối thành công!\n` +
+          `• Bản trên Cloud cập nhật lúc: ${fmtTime(meta.updatedAt)}\n` +
+          `• Từ thiết bị: ${meta.device || "Không rõ"}\n` +
+          `• Số ca có bài làm: ${meta.progressCount ?? 0} | Số case mở rộng: ${meta.caseCount ?? 0}\n` +
+          `• Lần đồng bộ gần nhất trên máy này: ${fmtTime(cfg.lastSyncAt)}`,
+          "ok"
+        );
+      }
+      saveCfgObj(cfg);
+    } catch (e) {
+      setStatus("❌ " + e.message, "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function push() {
+    const cfg = readInputs();
+    if (!cfg.gistId || !cfg.token) {
+      setStatus("⚠️ Hãy nhập đủ Gist ID và Token trước.", "err");
+      return;
+    }
+    setBusy(true);
+    setStatus("Đang kiểm tra bản trên Cloud trước khi đẩy...");
+    try {
+      const gist = await fetchGist(cfg);
+      const remoteMeta = await readGistFileJson(gist, FILE_META);
+
+      if (remoteMeta && remoteMeta.updatedAt && cfg.lastSyncAt && remoteMeta.updatedAt > cfg.lastSyncAt) {
+        const ok = confirm(
+          `⚠️ Trên Cloud có bản MỚI HƠN từ "${remoteMeta.device || "máy khác"}" lúc ${fmtTime(remoteMeta.updatedAt)}.\n\n` +
+          `Nếu đẩy bây giờ sẽ GHI ĐÈ bản đó.\nBạn chắc chắn muốn đẩy đè? (Nên bấm Cancel rồi Kéo về trước nếu chưa chắc.)`
+        );
+        if (!ok) {
+          setStatus("Đã hủy đẩy để tránh ghi đè dữ liệu mới hơn trên Cloud.");
+          return;
+        }
+      }
+
+      let progress = {};
+      try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch { progress = {}; }
+      let timers = {};
+      try { timers = JSON.parse(localStorage.getItem(SYNC_TIMER_KEY) || "{}") || {}; } catch { timers = {}; }
+      const customCases = (typeof cases !== "undefined" ? cases : []).filter((c) => !BUILTIN_IDS.has(c.id));
+
+      const now = Date.now();
+      const meta = {
+        updatedAt: now,
+        device: cfg.device,
+        progressCount: Object.keys(progress).length,
+        caseCount: customCases.length,
+        schema: "medcase_sync_v1"
+      };
+
+      const files = {
+        [FILE_META]: { content: JSON.stringify(meta, null, 2) },
+        [FILE_PROG]: { content: JSON.stringify({ progress, timers }, null, 2) }
+      };
+      if (cfg.includeCases) {
+        files[FILE_CASES] = { content: JSON.stringify(customCases) };
+      }
+
+      setStatus("Đang tải dữ liệu lên GitHub Secret Gist...");
+      const res = await fetch(API_BASE + encodeURIComponent(cfg.gistId), {
+        method: "PATCH",
+        headers: ghHeaders(cfg.token, true),
+        body: JSON.stringify({ files })
+      });
+      if (!res.ok) throw new Error(mapHttpError(res.status));
+
+      cfg.lastSyncAt = now;
+      saveCfgObj(cfg);
+      setStatus(
+        `✅ Đã đẩy dữ liệu lên Cloud thành công lúc ${fmtTime(now)}!\n` +
+        `• Thiết bị gửi: ${cfg.device}\n` +
+        `• Bài làm: ${meta.progressCount} ca` + (cfg.includeCases ? `\n• Kho case mở rộng: ${meta.caseCount} ca` : `\n• (Không gửi kho case)`),
+        "ok"
+      );
+      if (typeof toast === "function") toast("☁️ Đã đẩy dữ liệu lên Cloud!");
+    } catch (e) {
+      setStatus("❌ " + e.message, "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pull() {
+    const cfg = readInputs();
+    if (!cfg.gistId || !cfg.token) {
+      setStatus("⚠️ Hãy nhập đủ Gist ID và Token trước.", "err");
+      return;
+    }
+    setBusy(true);
+    setStatus("Đang tải dữ liệu từ Cloud...");
+    try {
+      const gist = await fetchGist(cfg);
+      const remoteMeta = await readGistFileJson(gist, FILE_META);
+      const remoteProg = await readGistFileJson(gist, FILE_PROG);
+      const remoteCases = cfg.includeCases ? await readGistFileJson(gist, FILE_CASES) : null;
+
+      if (!remoteMeta && (!remoteProg || Object.keys(remoteProg).length === 0)) {
+        setStatus("Trên Cloud chưa có dữ liệu đồng bộ nào. Hãy bấm [⬆ Đẩy dữ liệu lên Cloud] từ máy có dữ liệu trước.", "err");
+        return;
+      }
+
+      const info =
+        `Bản trên Cloud:\n` +
+        `• Cập nhật lúc: ${fmtTime(remoteMeta?.updatedAt)}\n` +
+        `• Từ thiết bị: ${remoteMeta?.device || "Không rõ"}\n` +
+        `• Bài làm: ${remoteMeta?.progressCount ?? Object.keys(remoteProg?.progress || remoteProg || {}).length} ca` +
+        (cfg.includeCases && Array.isArray(remoteCases) ? `\n• Kho case mở rộng: ${remoteCases.length} ca (sẽ gộp vào máy này, không xóa ca chỉ có ở máy này)` : "");
+
+      if (!confirm(`${info}\n\nBạn có muốn kéo về và cập nhật máy này không?`)) {
+        setStatus("Đã hủy kéo dữ liệu.");
+        return;
+      }
+
+      // 1) Cập nhật tiến độ bài làm & đồng hồ thi
+      if (remoteProg && typeof remoteProg === "object") {
+        const progData = remoteProg.progress && typeof remoteProg.progress === "object" ? remoteProg.progress : remoteProg;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progData));
+        if (remoteProg.timers && typeof remoteProg.timers === "object") {
+          localStorage.setItem(SYNC_TIMER_KEY, JSON.stringify(remoteProg.timers));
+        }
+      }
+
+      // 2) Gộp kho case mở rộng (nếu bật)
+      let addedOrUpdated = 0;
+      if (cfg.includeCases && Array.isArray(remoteCases) && remoteCases.length) {
+        const valid = remoteCases.filter((item) => item && typeof item === "object" && item.id && item.title && item.answers);
+        valid.forEach((item) => {
+          const idx = cases.findIndex((x) => x.id === item.id);
+          if (idx >= 0) cases[idx] = item;
+          else cases.push(item);
+        });
+        if (valid.length && typeof dbSaveCases === "function") {
+          await dbSaveCases(valid);
+        }
+        addedOrUpdated = valid.length;
+      }
+
+      if (typeof cases !== "undefined" && !cases.some((c) => c.id === currentCaseId) && cases[0]) {
+        currentCaseId = cases[0].id;
+      }
+
+      cfg.lastSyncAt = (remoteMeta && remoteMeta.updatedAt) ? remoteMeta.updatedAt : Date.now();
+      saveCfgObj(cfg);
+
+      // Làm mới giao diện
+      const badge = document.getElementById("libCountBadge");
+      if (badge) badge.textContent = cases.length;
+      if (typeof setView === "function") setView(currentView);
+
+      setStatus(
+        `✅ Đã kéo dữ liệu về máy thành công!\n` +
+        `• Đồng bộ theo bản lúc: ${fmtTime(cfg.lastSyncAt)}` +
+        (addedOrUpdated ? `\n• Đã cập nhật ${addedOrUpdated} case mở rộng.` : ""),
+        "ok"
+      );
+      if (typeof toast === "function") toast("☁️ Đã đồng bộ dữ liệu về máy!");
+    } catch (e) {
+      setStatus("❌ " + e.message, "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  window.MCSync = { open, close, saveCfg, clearCfg, checkRemote, push, pull };
+  updateDot();
+})();
+</script>
+<!-- =========================================================
+     PATCH ẨN / HIỆN THANH CÔNG CỤ (.topbar) & LÀM GỌN DÒNG NÚT
+========================================================== -->
+<style>
+  .mc-brand-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topbar-inner {
+    padding: 8px 14px !important;
+    gap: 8px !important;
+  }
+  .top-actions {
+    width: 100%;
+    gap: 6px !important;
+  }
+  .top-actions .btn,
+  .top-actions .mc-btn {
+    padding: 5px 10px !important;
+    font-size: 13.5px !important;
+    border-radius: 9px !important;
+  }
+  /* Fix viền focus dày sau khi đóng hộp thoại Đồng bộ */
+  #mcSyncTopBtn:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Nút ẩn nằm cạnh logo */
+  #mcHideTopbarBtn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #475569;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #mcHideTopbarBtn:hover {
+    background: #eef2ff;
+    color: #1e3a8a;
+    border-color: #93c5fd;
+  }
+
+  /* Trạng thái ẩn hẳn thanh công cụ (0px chiều cao) */
+  body.mc-topbar-hidden .topbar {
+    display: none !important;
+  }
+
+  /* Nút nổi nhỏ ở góc trên phải để gọi lại thanh công cụ */
+  #mcShowTopbarBtn {
+    display: none;
+    position: fixed;
+    top: 8px;
+    right: 10px;
+    z-index: 50; /* Dưới các modal/phóng to ảnh/phóng to bài làm */
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(6px);
+    color: #16365d;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    cursor: pointer;
+    opacity: 0.82;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  #mcShowTopbarBtn:hover,
+  #mcShowTopbarBtn:active {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  body.mc-topbar-hidden #mcShowTopbarBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+</style>
+
+<button id="mcShowTopbarBtn" type="button" title="Hiện lại thanh công cụ">☰ Thanh công cụ</button>
+
+<script>
+(() => {
+  "use strict";
+
+  const HIDE_KEY = "medcase_topbar_hidden_v1";
+  const inner = document.querySelector(".topbar-inner");
+  const brand = inner ? inner.querySelector(".brand") : null;
+  const showBtn = document.getElementById("mcShowTopbarBtn");
+
+  if (!inner || !brand || !showBtn) return;
+
+  // Đưa logo và nút Ẩn lên chung 1 hàng gọn gàng
+  if (!inner.querySelector(".mc-brand-row")) {
+    const row = document.createElement("div");
+    row.className = "mc-brand-row";
+
+    const hideBtn = document.createElement("button");
+    hideBtn.id = "mcHideTopbarBtn";
+    hideBtn.type = "button";
+    hideBtn.textContent = "▲ Ẩn thanh công cụ";
+    hideBtn.title = "Ẩn thanh công cụ để tăng diện tích đọc & viết";
+
+    inner.insertBefore(row, brand);
+    row.appendChild(brand);
+    row.appendChild(hideBtn);
+
+    hideBtn.addEventListener("click", () => {
+      document.body.classList.add("mc-topbar-hidden");
+      localStorage.setItem(HIDE_KEY, "1");
+      if (typeof toast === "function") {
+        toast("Đã ẩn thanh công cụ. Bấm nút ☰ Thanh công cụ góc trên phải để mở lại.");
+      }
+    });
+  }
+
+  showBtn.addEventListener("click", () => {
+    document.body.classList.remove("mc-topbar-hidden");
+    localStorage.setItem(HIDE_KEY, "0");
+  });
+
+  // Ghi nhớ trạng thái ẩn/hiện khi tải lại trang
+  if (localStorage.getItem(HIDE_KEY) === "1") {
+    document.body.classList.add("mc-topbar-hidden");
+  }
+})();
+</script>
+</body>
+</html>
