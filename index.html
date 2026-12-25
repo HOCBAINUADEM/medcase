@@ -5321,5 +5321,465 @@ b {
   }
 })();
 </script>
+  <!-- =========================================================
+     PATCH KHO CASE CHUNG (TÁCH RIÊNG KHỎI ĐỒNG BỘ TIẾN TRÌNH)
+     - Tự nạp ./cases.json cho mọi người (KHÔNG đụng bài làm)
+     - Chủ kho có nút đăng case mới / cả kho lên GitHub repo
+========================================================== -->
+<style>
+  .mc-hub-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .mc-hub-dot.on {
+    background: #4f46e5;
+  }
+  .mc-hub-section {
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #fff;
+  }
+  .mc-hub-section h3 {
+    margin: 0 0 8px;
+    color: #16365d;
+    font-size: 16px !important;
+  }
+  .mc-hub-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .mc-hub-row label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #16365d;
+  }
+  .mc-hub-status {
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.6;
+    white-space: pre-line;
+    margin-top: 10px;
+  }
+  .mc-hub-status.ok {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+  .mc-hub-status.err {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: #9f1239;
+  }
+  .mc-hub-paste {
+    width: 100%;
+    min-height: 140px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+    font-size: 12.5px !important;
+    resize: vertical;
+    background: #fcfdff;
+  }
+  #mcCaseHubTopBtn:focus:not(:focus-visible) {
+    outline: none;
+  }
+</style>
+
+<dialog id="mcCaseHubDialog" class="mc-dialog" style="width:min(680px,94vw)">
+  <div class="mc-dialog-head">
+    <h2>📢 Kho case chung (chỉ dữ liệu case)</h2>
+    <button type="button" class="mc-btn mc-danger" onclick="MCCaseHub.close()">✕ Đóng</button>
+  </div>
+  <div class="mc-dialog-body">
+    <div class="mc-note" style="margin-top:0">
+      Khu vực này <strong>CHỈ cập nhật đề &amp; đáp án mẫu (<code>cases.json</code>)</strong> — tuyệt đối không đụng tới bài làm, điểm rubric, dấu sao hay đồng hồ thi của ai.
+    </div>
+
+    <!-- PHẦN 1: DÀNH CHO MỌI NGƯỜI (TẢI CASE MỚI) -->
+    <div class="mc-hub-section">
+      <h3>1. Cập nhật case mới nhất (mọi người đều dùng được)</h3>
+      <p class="mc-muted" style="margin:0 0 10px">
+        Web tự nạp case mới mỗi lần mở link. Nếu đang mở sẵn web, bấm nút dưới để kéo case mới ngay:
+      </p>
+      <button type="button" id="mcHubRefreshBtn" class="mc-btn mc-green" onclick="MCCaseHub.pullPublic()">
+        🔄 Tải case mới nhất từ kho chung
+      </button>
+    </div>
+
+    <!-- PHẦN 2: DÀNH CHO CHỦ KHO (PHÁT HÀNH CASE) -->
+    <div class="mc-hub-section">
+      <h3>2. Đăng case mới cho cả nhóm (chỉ máy bạn có Token)</h3>
+
+      <div class="mc-grid" style="grid-template-columns:2fr 1fr 1fr;margin-bottom:8px">
+        <div class="mc-hub-row" style="margin-bottom:0">
+          <label for="mcHubRepo">Repo GitHub (chủ/tên-repo)</label>
+          <input id="mcHubRepo" class="mc-input" placeholder="HOCBAINUADEM/medcase" />
+        </div>
+        <div class="mc-hub-row" style="margin-bottom:0">
+          <label for="mcHubBranch">Branch</label>
+          <input id="mcHubBranch" class="mc-input" placeholder="main" />
+        </div>
+        <div class="mc-hub-row" style="margin-bottom:0">
+          <label for="mcHubPath">Tên file</label>
+          <input id="mcHubPath" class="mc-input" placeholder="cases.json" />
+        </div>
+      </div>
+
+      <div class="mc-hub-row">
+        <label for="mcHubToken">Token phát hành (quyền duy nhất: Repo <code>medcase</code> → Contents: Read &amp; write)</label>
+        <input id="mcHubToken" class="mc-input" type="password" placeholder="github_pat_..." autocomplete="off" />
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button type="button" class="mc-btn" onclick="MCCaseHub.saveCfg()">💾 Lưu cấu hình máy này</button>
+        <button type="button" class="mc-btn mc-danger" style="margin-left:auto" onclick="MCCaseHub.clearCfg()">Gỡ Token</button>
+      </div>
+
+      <div class="mc-hub-row">
+        <label for="mcHubPaste">Cách nhanh: Dán 1 hoặc nhiều case JSON mới để thêm thẳng (nạp máy này + đăng cho cả nhóm)</label>
+        <textarea id="mcHubPaste" class="mc-hub-paste" placeholder="Dán JSON case mới ({...} hoặc [...]) vào đây rồi bấm nút Thêm & Đăng ở dưới..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="mcHubAddBtn" class="mc-btn mc-primary" style="flex:1" onclick="MCCaseHub.publishAdded()">
+          ➕ Thêm case đã dán &amp; Đăng cho cả nhóm
+        </button>
+        <button type="button" id="mcHubAllBtn" class="mc-btn" onclick="MCCaseHub.publishAll()" title="Ghi đè toàn bộ file cases.json bằng đúng danh sách case đang có trên máy này">
+          📤 Đăng đè cả kho máy này
+        </button>
+      </div>
+    </div>
+
+    <div id="mcHubStatus" class="mc-hub-status">Chưa thực hiện thao tác nào.</div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  const HUB_CFG_KEY = "medcase_publish_cfg_v1";
+  const DEFAULT_REPO = "HOCBAINUADEM/medcase";
+  const DEFAULT_BRANCH = "main";
+  const DEFAULT_PATH = "cases.json";
+
+  // Thêm nút Kho case riêng biệt trên thanh công cụ
+  const topActions = document.querySelector(".top-actions");
+  if (topActions && !document.getElementById("mcCaseHubTopBtn")) {
+    topActions.insertAdjacentHTML(
+      "beforeend",
+      `<button id="mcCaseHubTopBtn" type="button" class="mc-btn" onclick="MCCaseHub.open()" title="Cập nhật / đăng dữ liệu kho case chung (tách riêng khỏi đồng bộ tiến trình)">
+        <span id="mcHubDot" class="mc-hub-dot"></span> 📢 Kho case
+      </button>`
+    );
+  }
+
+  const $ = (id) => document.getElementById(id);
+
+  // Encode/Decode Base64 an toàn cho tiếng Việt & file lớn (không lỗi tràn stack)
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+  function base64ToUtf8(b64) {
+    const clean = String(b64 || "").replace(/\s+/g, "");
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function loadCfg() {
+    try { return JSON.parse(localStorage.getItem(HUB_CFG_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function saveCfgObj(obj) {
+    localStorage.setItem(HUB_CFG_KEY, JSON.stringify(obj));
+    updateDot();
+  }
+  function updateDot() {
+    const cfg = loadCfg();
+    const dot = $("mcHubDot");
+    if (dot) dot.classList.toggle("on", Boolean(cfg.token && cfg.repo));
+  }
+  function setStatus(msg, type = "") {
+    const el = $("mcHubStatus");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "mc-hub-status" + (type ? " " + type : "");
+  }
+  function setBusy(b) {
+    ["mcHubRefreshBtn", "mcHubAddBtn", "mcHubAllBtn"].forEach((id) => {
+      if ($(id)) $(id).disabled = b;
+    });
+  }
+  function readInputs() {
+    const old = loadCfg();
+    return {
+      ...old,
+      repo: ($("mcHubRepo").value || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "") || DEFAULT_REPO,
+      branch: ($("mcHubBranch").value || "").trim() || DEFAULT_BRANCH,
+      path: ($("mcHubPath").value || "").trim().replace(/^\/+/, "") || DEFAULT_PATH,
+      token: ($("mcHubToken").value || "").trim()
+    };
+  }
+  function ghHeaders(token, withJson = false) {
+    const h = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28"
+    };
+    if (withJson) h["Content-Type"] = "application/json";
+    return h;
+  }
+  function mapErr(status) {
+    if (status === 401) return "Token không hợp lệ hoặc đã hết hạn (HTTP 401).";
+    if (status === 403) return "Token thiếu quyền Repo → Contents (Read & write) hoặc bị giới hạn (HTTP 403).";
+    if (status === 404) return "Không tìm thấy repo/branch/file — kiểm tra lại tên repo (HTTP 404).";
+    if (status === 409) return "Xung đột phiên bản trên GitHub — hãy thử bấm lại sau 3 giây (HTTP 409).";
+    return `Lỗi GitHub API (HTTP ${status}).`;
+  }
+  function contentsUrl(cfg) {
+    const encPath = cfg.path.split("/").map(encodeURIComponent).join("/");
+    return `https://api.github.com/repos/${cfg.repo}/contents/${encPath}`;
+  }
+  async function getRemoteFile(cfg) {
+    const res = await fetch(`${contentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}`, {
+      method: "GET",
+      headers: ghHeaders(cfg.token),
+      cache: "no-store"
+    });
+    if (res.status === 404) return { exists: false, sha: null, items: [] };
+    if (!res.ok) throw new Error(mapErr(res.status));
+    const meta = await res.json();
+    let text = "";
+    // File > 1 MB GitHub không nhúng sẵn content -> tải qua download_url
+    if (meta.content) {
+      text = base64ToUtf8(meta.content);
+    } else if (meta.download_url) {
+      const rawRes = await fetch(meta.download_url, { cache: "no-store" });
+      if (!rawRes.ok) throw new Error("Không đọc được nội dung file hiện có trên GitHub.");
+      text = await rawRes.text();
+    }
+    let items = [];
+    if (text.trim()) {
+      const parsed = parseCaseText(text);
+      if (parsed.ok) items = parsed.items;
+    }
+    return { exists: true, sha: meta.sha, items };
+  }
+  async function putRemoteFile(cfg, items, sha, commitMsg) {
+    const jsonStr = JSON.stringify(items);
+    const body = {
+      message: commitMsg,
+      content: utf8ToBase64(jsonStr),
+      branch: cfg.branch
+    };
+    if (sha) body.sha = sha;
+    const res = await fetch(contentsUrl(cfg), {
+      method: "PUT",
+      headers: ghHeaders(cfg.token, true),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(mapErr(res.status));
+    return res.json();
+  }
+  function mergeById(baseList, incomingList) {
+    const out = Array.isArray(baseList) ? baseList.map((x) => x) : [];
+    incomingList.forEach((item) => {
+      const idx = out.findIndex((x) => x.id === item.id);
+      if (idx >= 0) out[idx] = item;
+      else out.push(item);
+    });
+    return out;
+  }
+  function refreshUiAfterCaseChange(addedCount, silent = false) {
+    const badge = document.getElementById("libCountBadge");
+    if (badge) badge.textContent = cases.length;
+    if (currentView === "library" && typeof renderLibrary === "function") {
+      renderLibrary();
+    }
+    if (!silent && typeof toast === "function") {
+      toast(`Đã cập nhật kho case (${addedCount} ca) — bài làm giữ nguyên!`);
+    }
+  }
+
+  // Tải file cases.json công khai trên GitHub Pages (KHÔNG cần Token)
+  async function pullPublic(silent = false) {
+    if (!/^https?:$/.test(location.protocol)) {
+      if (!silent) setStatus("Tính năng tải kho chung chỉ hoạt động khi mở qua link https:// (GitHub Pages).", "err");
+      return;
+    }
+    const cfg = loadCfg();
+    const path = (cfg.path || DEFAULT_PATH).replace(/^\/+/, "");
+    if (!silent) {
+      setBusy(true);
+      setStatus(`Đang tải ./${path} mới nhất từ kho chung...`);
+    }
+    try {
+      const res = await fetch(`./${path}?t=${Date.now()}`, { cache: "no-store" });
+      if (res.status === 404) {
+        if (!silent) setStatus(`Chưa có file ${path} trên repo. Chủ kho hãy đăng lần đầu ở mục 2 bên dưới.`, "err");
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const parsed = parseCaseText(await res.text());
+      if (!parsed.ok || !parsed.items.length) throw new Error(parsed.error || "File cases.json trống.");
+
+      await upsertCases(parsed.items);
+      refreshUiAfterCaseChange(parsed.items.length, silent);
+      if (silent && typeof toast === "function") {
+        toast(`📢 Đã tự đồng bộ kho case chung (${cases.length} ca).`);
+      }
+      if (!silent) {
+        setStatus(`✅ Đã cập nhật thành công ${parsed.items.length} case từ kho chung!\nTổng số case hiện có trên máy: ${cases.length} ca. (Bài làm & điểm giữ nguyên 100%.)`, "ok");
+      }
+    } catch (e) {
+      if (!silent) setStatus("❌ Chưa tải được kho case: " + e.message, "err");
+    } finally {
+      if (!silent) setBusy(false);
+    }
+  }
+
+  function open() {
+    const cfg = loadCfg();
+    $("mcHubRepo").value = cfg.repo || DEFAULT_REPO;
+    $("mcHubBranch").value = cfg.branch || DEFAULT_BRANCH;
+    $("mcHubPath").value = cfg.path || DEFAULT_PATH;
+    $("mcHubToken").value = cfg.token || "";
+    if (cfg.token) {
+      setStatus(`Đã sẵn sàng đăng case lên ${cfg.repo || DEFAULT_REPO} (${cfg.path || DEFAULT_PATH}).\nSố case hiện có trên máy này: ${cases.length} ca.`, "ok");
+    } else {
+      setStatus("Nếu bạn là người học: chỉ cần bấm nút [🔄 Tải case mới nhất] ở mục 1.\nNếu bạn là chủ kho: nhập Token quyền Contents (Read & write) ở mục 2 để đăng case.");
+    }
+    const dlg = $("mcCaseHubDialog");
+    if (!dlg.open) dlg.showModal();
+  }
+  function close() { $("mcCaseHubDialog").close(); }
+  function saveCfg() {
+    const cfg = readInputs();
+    if (!cfg.token) {
+      setStatus("⚠️ Hãy nhập Token trước khi lưu.", "err");
+      return;
+    }
+    saveCfgObj(cfg);
+    setStatus(`✅ Đã lưu cấu hình phát hành cho ${cfg.repo} (${cfg.path}) trên máy này.`, "ok");
+  }
+  function clearCfg() {
+    if (!confirm("Gỡ Token phát hành khỏi máy này? (Kho case trên GitHub và bài làm không bị ảnh hưởng.)")) return;
+    localStorage.removeItem(HUB_CFG_KEY);
+    $("mcHubToken").value = "";
+    updateDot();
+    setStatus("Đã gỡ Token phát hành khỏi máy này.");
+  }
+
+  // Thêm 1 hoặc vài case mới dán vào -> nạp local + gộp & đăng lên repo
+  async function publishAdded() {
+    const cfg = readInputs();
+    if (!cfg.token) {
+      setStatus("⚠️ Bạn cần nhập Token phát hành (quyền Contents: Read & write) ở trên.", "err");
+      return;
+    }
+    const raw = $("mcHubPaste").value;
+    const parsed = parseCaseText(raw);
+    if (!parsed.ok) {
+      setStatus("⚠️ JSON case mới chưa hợp lệ: " + parsed.error, "err");
+      return;
+    }
+    setBusy(true);
+    setStatus("Đang đọc kho case hiện tại trên GitHub để gộp an toàn...");
+    try {
+      const remote = await getRemoteFile(cfg);
+      // Nếu file cases.json chưa tồn tại trên repo lần đầu, lấy cả kho local hiện tại làm nền để không sót 26 case cũ
+      const base = remote.exists ? remote.items : cases;
+      const merged = mergeById(base, parsed.items);
+
+      await upsertCases(parsed.items);
+      refreshUiAfterCaseChange(parsed.items.length, true);
+
+      setStatus(`Đang đăng ${merged.length} case lên ${cfg.repo}/${cfg.path}...`);
+      const codes = parsed.items.map((x) => x.code || x.id).join(", ");
+      await putRemoteFile(cfg, merged, remote.sha, `Thêm/cập nhật case: ${codes}`);
+
+      saveCfgObj(cfg);
+      $("mcHubPaste").value = "";
+      setStatus(
+        `✅ Đã nạp vào máy & ĐĂNG THÀNH CÔNG lên GitHub!\n` +
+        `• Case mới thêm/sửa: ${codes}\n` +
+        `• Tổng số case trên kho chung: ${merged.length} ca\n` +
+        `• Sau ~1 phút, mọi người mở link (hoặc bấm Tải case mới nhất) sẽ tự thấy!`,
+        "ok"
+      );
+      if (typeof toast === "function") toast(`📢 Đã đăng case mới (${codes}) cho cả nhóm!`);
+    } catch (e) {
+      setStatus("❌ " + e.message, "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Đăng đè toàn bộ kho case đang có trên máy lên repo
+  async function publishAll() {
+    const cfg = readInputs();
+    if (!cfg.token) {
+      setStatus("⚠️ Bạn cần nhập Token phát hành (quyền Contents: Read & write) ở trên.", "err");
+      return;
+    }
+    if (!cases.length) {
+      setStatus("⚠️ Không có case nào trên máy để đăng.", "err");
+      return;
+    }
+    if (!confirm(
+      `Đăng đè TOÀN BỘ ${cases.length} case đang có trên máy này lên ${cfg.repo}/${cfg.path}?\n\n` +
+      `• CHỈ đăng dữ liệu case (không đụng bài làm của ai).\n` +
+      `• Sau ~1 phút, tất cả mọi người tải lại sẽ nhận đúng ${cases.length} case này.`
+    )) return;
+
+    setBusy(true);
+    setStatus("Đang lấy thông tin file trên GitHub...");
+    try {
+      const remote = await getRemoteFile(cfg);
+      setStatus(`Đang đẩy toàn bộ ${cases.length} case lên ${cfg.repo}/${cfg.path}...`);
+      await putRemoteFile(cfg, cases, remote.sha, `Cập nhật kho case (${cases.length} ca)`);
+      saveCfgObj(cfg);
+      setStatus(
+        `✅ Đã đăng toàn bộ ${cases.length} case lên ${cfg.repo}/${cfg.path}!\n` +
+        `• Sau ~1 phút, bạn bè mở link web (hoặc bấm Tải case mới nhất) là tự cập nhật.`,
+        "ok"
+      );
+      if (typeof toast === "function") toast(`📢 Đã phát hành ${cases.length} case!`);
+    } catch (e) {
+      setStatus("❌ " + e.message, "err");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Tự động nạp ./cases.json sau khi web khởi động (chỉ chạy qua http/https)
+  window.addEventListener("load", () => {
+    if (!/^https?:$/.test(location.protocol)) return;
+    setTimeout(() => { pullPublic(true); }, 350);
+  });
+
+  window.MCCaseHub = { open, close, saveCfg, clearCfg, pullPublic, publishAdded, publishAll };
+  updateDot();
+})();
+</script>
 </body>
 </html>
