@@ -5781,5 +5781,808 @@ b {
   updateDot();
 })();
 </script>
+  <!-- =========================================================
+     PATCH NGUỒN CASE ĐƠN GIẢN + TRẮC NGHIỆM SAU 6 BƯỚC
+     - Hiển thị rõ nguồn (tên file & số câu / file BN thực tế)
+     - MCQ & Đúng/Sai thân chung ngay sau 6 câu tự luận
+     - Cho phép chỉnh sửa đáp án, lời chữa, thêm/xóa câu ngay trên web
+========================================================== -->
+<style>
+  /* Nhãn nguồn case */
+  .mc-origin-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12.5px !important;
+    font-weight: 500;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .mc-origin-line.is-real {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+  #mcHeroOrigin {
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Khung Trắc nghiệm sau 6 bước */
+  #mcQuizCard {
+    padding: 22px 26px;
+  }
+  .mc-quiz-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .mc-quiz-head h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 20px !important;
+  }
+  .mc-quiz-lock {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #475569;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mc-q-item {
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .mc-q-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .mc-q-badges {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .mc-q-badge {
+    font-size: 11.5px !important;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+  }
+  .mc-q-badge.ext {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .mc-q-badge.edited {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .mc-q-stem {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 4px 0 10px;
+    white-space: pre-line;
+  }
+  .mc-opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .mc-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    cursor: pointer;
+    background: #fff;
+    transition: 0.12s;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .mc-opt:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .mc-opt input[type="radio"] {
+    margin-top: 5px;
+    accent-color: #184c83;
+    flex-shrink: 0;
+  }
+  .mc-opt.right {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .mc-opt.wrong {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #9f1239;
+  }
+  .mc-tf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border-top: 1px dashed #e2e8f0;
+    flex-wrap: wrap;
+  }
+  .mc-tf-row:first-of-type {
+    border-top: none;
+  }
+  .mc-tf-row.right {
+    background: #ecfdf5;
+    border-radius: 8px;
+  }
+  .mc-tf-row.wrong {
+    background: #fff1f2;
+    border-radius: 8px;
+  }
+  .mc-tf-text {
+    flex: 1;
+    min-width: 220px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .mc-tf-btns {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mc-tf-btn {
+    padding: 4px 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+  }
+  .mc-tf-btn.sel-true {
+    background: #184c83;
+    border-color: #184c83;
+    color: #fff;
+  }
+  .mc-tf-btn.sel-false {
+    background: #475569;
+    border-color: #475569;
+    color: #fff;
+  }
+  .mc-tf-exp {
+    width: 100%;
+    font-size: 13.5px;
+    color: #334155;
+    margin-top: 5px;
+    padding-left: 4px;
+    line-height: 1.5;
+  }
+  .mc-q-explain {
+    margin-top: 10px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    background: #f8faff;
+    border-left: 3px solid #4353e0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #1e293b;
+    white-space: pre-line;
+  }
+  .mc-q-vnnote {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 13.5px;
+    white-space: pre-line;
+  }
+  .mc-quiz-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+  .mc-quiz-score {
+    font-weight: 700;
+    color: #16365d;
+    font-size: 16px;
+  }
+  /* Form sửa đáp án & lời chữa */
+  .mc-q-editor {
+    background: #f8fafc;
+    border: 1.5px solid #93c5fd;
+    border-radius: 11px;
+    padding: 14px;
+  }
+  .mc-q-editor label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #16365d;
+    margin: 8px 0 4px;
+  }
+  .mc-q-editor textarea,
+  .mc-q-editor input[type="text"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14.5px !important;
+    line-height: 1.5 !important;
+    box-sizing: border-box;
+  }
+  .mc-q-editor textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+  .mc-ed-opt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .mc-ed-tf-box {
+    border: 1px solid #dce5ef;
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 720px) {
+    #mcQuizCard {
+      padding: 16px;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  "use strict";
+
+  const LETTERS = ["A", "B", "C", "D", "E", "F"];
+  let quizForceOpen = {};   // { [caseId]: true } khi bấm mở sớm trước khi xong 6 bước
+  let editingQuizIdx = null; // chỉ số câu đang mở form sửa
+
+  // Định dạng nguồn case ngắn gọn, hỗ trợ cả string lẫn object
+  function formatOrigin(origin) {
+    if (!origin) return "";
+    if (typeof origin === "string") return origin.trim();
+    if (typeof origin === "object") {
+      const parts = [origin.label || "", origin.file || "", origin.ref || origin.detail || ""]
+        .map((s) => String(s || "").trim())
+        .filter(Boolean);
+      return [...new Set(parts)].join(" — ");
+    }
+    return "";
+  }
+  function isRealCaseOrigin(text) {
+    return /thực tế|bệnh nhân|bệnh án|emr/i.test(text);
+  }
+  function originBadgeHtml(origin) {
+    const txt = formatOrigin(origin);
+    if (!txt) return "";
+    const real = isRealCaseOrigin(txt);
+    return `<div class="mc-origin-line ${real ? "is-real" : ""}">${real ? "🏥" : "📄"} <span>${esc(txt)}</span></div>`;
+  }
+
+  // Tạo khung #mcQuizCard ngay sau #workspaceCard
+  function ensureQuizCard() {
+    let card = document.getElementById("mcQuizCard");
+    if (card) return card;
+    const ws = document.getElementById("workspaceCard");
+    if (!ws || !ws.parentNode) return null;
+    card = document.createElement("section");
+    card.id = "mcQuizCard";
+    card.className = "card hidden";
+    ws.parentNode.insertBefore(card, ws.nextSibling);
+    return card;
+  }
+
+  function renderOriginInLibrary() {
+    const grid = document.getElementById("libGrid");
+    if (!grid) return;
+    const list = getFilteredCases();
+    grid.querySelectorAll(".case-tile").forEach((tile, idx) => {
+      const c = list[idx];
+      if (!c) return;
+      const old = tile.querySelector(".mc-origin-line");
+      if (old) old.remove();
+      const html = originBadgeHtml(c.origin);
+      if (!html) return;
+      const meta = tile.querySelector(".tile-meta");
+      if (meta) meta.insertAdjacentHTML("afterend", html);
+    });
+  }
+
+  function renderOriginInHero() {
+    const meta = document.querySelector("#heroCard .hero-meta");
+    if (!meta) return;
+    let holder = document.getElementById("mcHeroOrigin");
+    if (!holder) {
+      holder = document.createElement("div");
+      holder.id = "mcHeroOrigin";
+      meta.insertAdjacentElement("afterend", holder);
+    }
+    const c = getCurrentCase();
+    const txt = formatOrigin(c && c.origin);
+    holder.innerHTML = txt ? originBadgeHtml(txt) : "";
+  }
+
+  function getQuizState(st) {
+    if (!st.quizUser || typeof st.quizUser !== "object") st.quizUser = {};
+    if (typeof st.quizRevealed !== "boolean") st.quizRevealed = false;
+    return st;
+  }
+
+  function calcQuizScore(quiz, userMap) {
+    let mcqRight = 0, mcqTotal = 0;
+    let tfRight = 0, tfTotal = 0;
+    quiz.forEach((q, qi) => {
+      const key = q.id || String(qi);
+      if (q.type === "tf" && Array.isArray(q.items)) {
+        const u = (userMap[key] && typeof userMap[key] === "object") ? userMap[key] : {};
+        q.items.forEach((it, ii) => {
+          tfTotal++;
+          if (u[ii] === Boolean(it.answer)) tfRight++;
+        });
+      } else {
+        mcqTotal++;
+        if (userMap[key] === Number(q.answer)) mcqRight++;
+      }
+    });
+    return { mcqRight, mcqTotal, tfRight, tfTotal };
+  }
+
+  function renderEditorHtml(q, qi) {
+    const isTf = q.type === "tf";
+    let body = `
+      <div class="mc-q-editor" data-edit-idx="${qi}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>✏️ Chỉnh sửa câu ${qi + 1} (${isTf ? "Đúng/Sai thân chung" : "MCQ 1 đáp án"})</strong>
+          <button type="button" class="btn btn-sm" style="color:#b91c1c" onclick="MCQuiz.deleteQ(${qi})">🗑 Xóa câu này</button>
+        </div>
+        <label>Nguồn câu hỏi</label>
+        <select id="mqEdSource" class="mc-select" style="width:100%">
+          <option value="orig" ${q.source !== "ext" ? "selected" : ""}>Câu gốc trong file đề</option>
+          <option value="ext" ${q.source === "ext" ? "selected" : ""}>Câu bổ sung / tự thêm</option>
+        </select>
+        <label>Nội dung câu hỏi</label>
+        <textarea id="mqEdStem">${esc(q.stem || "")}</textarea>
+    `;
+
+    if (isTf) {
+      const items = Array.isArray(q.items) ? q.items : [];
+      body += `<label>Các mệnh đề (gạt lại Đúng/Sai nếu đáp án AI sai)</label>`;
+      items.forEach((it, ii) => {
+        const letter = String.fromCharCode(97 + ii);
+        body += `
+          <div class="mc-ed-tf-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap">
+              <strong>Mệnh đề ${letter})</strong>
+              <div style="display:flex;gap:12px;font-size:13.5px">
+                <label style="margin:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                  <input type="radio" name="mqEdTf_${ii}" value="true" ${it.answer ? "checked" : ""} /> Đúng
+                </label>
+                <label style="margin:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+                  <input type="radio" name="mqEdTf_${ii}" value="false" ${!it.answer ? "checked" : ""} /> Sai
+                </label>
+              </div>
+            </div>
+            <input type="text" id="mqEdTfTxt_${ii}" value="${esc(it.text || "")}" placeholder="Nội dung mệnh đề..." style="margin-bottom:5px" />
+            <input type="text" id="mqEdTfExp_${ii}" value="${esc(it.explain || "")}" placeholder="Giải thích / chữa mệnh đề này..." />
+          </div>
+        `;
+      });
+    } else {
+      const opts = Array.isArray(q.options) ? q.options : ["", "", "", ""];
+      body += `<label>Các phương án (tích chọn đáp án ĐÚNG)</label>`;
+      opts.forEach((opt, oi) => {
+        body += `
+          <div class="mc-ed-opt-row">
+            <input type="radio" name="mqEdAns" value="${oi}" ${Number(q.answer) === oi ? "checked" : ""} title="Đánh dấu là đáp án đúng" style="transform:scale(1.15);accent-color:#059669" />
+            <strong style="min-width:18px">${LETTERS[oi] || oi + 1}.</strong>
+            <input type="text" id="mqEdOpt_${oi}" value="${esc(opt)}" />
+          </div>
+        `;
+      });
+      body += `
+        <label>Giải thích / lời chữa</label>
+        <textarea id="mqEdExplain" placeholder="Giải thích vì sao đáp án đúng & các đáp án kia sai...">${esc(q.explain || "")}</textarea>
+      `;
+    }
+
+    body += `
+        <label>Ghi chú thêm / Lưu ý khác biệt VN (tùy chọn)</label>
+        <textarea id="mqEdVnNote" style="min-height:48px" placeholder="Ví dụ: Bộ môn / BYT VN khác guideline quốc tế ở điểm nào...">${esc(q.vn_note || "")}</textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" onclick="MCQuiz.cancelEdit()">Hủy</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="MCQuiz.saveEdit(${qi})">💾 Lưu sửa đổi</button>
+        </div>
+      </div>
+    `;
+    return body;
+  }
+
+  function renderQuizCard() {
+    const card = ensureQuizCard();
+    if (!card) return;
+    if (currentView !== "practice") {
+      card.classList.add("hidden");
+      return;
+    }
+    card.classList.remove("hidden");
+
+    const c = getCurrentCase();
+    const st = getQuizState(getCaseState(c.id));
+    const quiz = Array.isArray(c.quiz) ? c.quiz : [];
+    const doneSteps = getStepDoneCount(st);
+    const inExam = document.body.classList.contains("mc-exam");
+
+    const headHtml = `
+      <div class="mc-quiz-head">
+        <div>
+          <h3>⚡ Câu hỏi trắc nghiệm sau 6 bước tự luận (${quiz.length} câu)</h3>
+          <div class="mc-muted" style="margin-top:2px">Làm xong 6 bước tự luận mới mở để tránh lộ đáp án • Được phép sửa lại đáp án & lời chữa nếu AI sai</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" onclick="MCQuiz.addQ('mcq')">+ Thêm MCQ</button>
+          <button type="button" class="btn btn-sm" onclick="MCQuiz.addQ('tf')">+ Thêm Đúng/Sai</button>
+        </div>
+      </div>
+    `;
+
+    // Khi đang bật đồng hồ thi 6 bước -> khóa cả phần trắc nghiệm
+    if (inExam) {
+      card.innerHTML = `${headHtml}<div class="mc-quiz-lock"><span>🔒 Đang trong chế độ thi 6 bước — hoàn thành hoặc hết giờ thi để mở câu hỏi trắc nghiệm.</span></div>`;
+      return;
+    }
+
+    // Chưa có câu hỏi nào
+    if (!quiz.length) {
+      card.innerHTML = `${headHtml}<div class="mc-quiz-lock"><span>Ca này chưa có câu hỏi trắc nghiệm đính kèm. Bạn có thể bấm <strong>+ Thêm MCQ</strong> hoặc <strong>+ Thêm Đúng/Sai</strong> để tự bổ sung.</span></div>`;
+      return;
+    }
+
+    // Chưa làm xong 6 bước & chưa bấm mở sớm
+    if (doneSteps < 6 && !quizForceOpen[c.id]) {
+      card.innerHTML = `
+        ${headHtml}
+        <div class="mc-quiz-lock">
+          <span>🔒 Bạn mới hoàn thành <strong>${doneSteps}/6</strong> bước tự luận. Nên làm nốt 6 bước trước vì câu trắc nghiệm có thể làm lộ chẩn đoán/thuốc.</span>
+          <button type="button" class="btn btn-sm btn-soft" onclick="MCQuiz.forceOpen()">Mở trắc nghiệm ngay</button>
+        </div>
+      `;
+      return;
+    }
+
+    const revealed = st.quizRevealed;
+    const userMap = st.quizUser || {};
+
+    const itemsHtml = quiz.map((q, qi) => {
+      if (editingQuizIdx === qi) return renderEditorHtml(q, qi);
+      const qKey = q.id || String(qi);
+      const isTf = q.type === "tf" && Array.isArray(q.items);
+      const srcBadge = q.source === "ext"
+        ? `<span class="mc-q-badge ext">Bổ sung</span>`
+        : `<span class="mc-q-badge">Câu gốc</span>`;
+      const editedBadge = q.edited ? `<span class="mc-q-badge edited">Đã chỉnh sửa</span>` : "";
+
+      let body = "";
+      if (isTf) {
+        const uTf = (userMap[qKey] && typeof userMap[qKey] === "object") ? userMap[qKey] : {};
+        body = q.items.map((it, ii) => {
+          const picked = uTf[ii];
+          const cls = revealed
+            ? (picked === Boolean(it.answer) ? "right" : (picked !== undefined ? "wrong" : ""))
+            : "";
+          const letter = String.fromCharCode(97 + ii);
+          return `
+            <div class="mc-tf-row ${cls}">
+              <div class="mc-tf-text"><strong>${letter})</strong> ${esc(it.text || "")}</div>
+              <div class="mc-tf-btns">
+                <button type="button" class="mc-tf-btn ${picked === true ? "sel-true" : ""}" onclick="MCQuiz.pickTf(${qi},${ii},true)">Đúng</button>
+                <button type="button" class="mc-tf-btn ${picked === false ? "sel-false" : ""}" onclick="MCQuiz.pickTf(${qi},${ii},false)">Sai</button>
+              </div>
+              ${revealed ? `<div class="mc-tf-exp"><strong>Đáp án: ${it.answer ? "Đúng" : "Sai"}</strong>${it.explain ? " — " + esc(it.explain) : ""}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      } else {
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const picked = userMap[qKey];
+        body = `<div class="mc-opt-list">` + opts.map((opt, oi) => {
+          let cls = "";
+          if (revealed) {
+            if (oi === Number(q.answer)) cls = "right";
+            else if (picked === oi) cls = "wrong";
+          }
+          return `
+            <label class="mc-opt ${cls}">
+              <input type="radio" name="mcq_${qi}" ${picked === oi ? "checked" : ""} onchange="MCQuiz.pickMcq(${qi},${oi})" />
+              <span><strong>${LETTERS[oi] || oi + 1}.</strong> ${esc(opt)}</span>
+            </label>
+          `;
+        }).join("") + `</div>`;
+        if (revealed && q.explain) {
+          body += `<div class="mc-q-explain"><strong>Đáp án đúng: ${LETTERS[Number(q.answer)] || (Number(q.answer) + 1)}</strong>\n${esc(q.explain)}</div>`;
+        } else if (revealed) {
+          body += `<div class="mc-q-explain"><strong>Đáp án đúng: ${LETTERS[Number(q.answer)] || (Number(q.answer) + 1)}</strong></div>`;
+        }
+      }
+
+      if (revealed && q.vn_note) {
+        body += `<div class="mc-q-vnnote"><strong>⚠ Ghi chú / Lưu ý VN:</strong>\n${esc(q.vn_note)}</div>`;
+      }
+
+      return `
+        <div class="mc-q-item">
+          <div class="mc-q-top">
+            <div class="mc-q-badges">
+              <strong>Câu ${qi + 1}</strong>
+              ${srcBadge}
+              <span class="mc-q-badge ext">${isTf ? "Đúng/Sai" : "MCQ"}</span>
+              ${editedBadge}
+            </div>
+            <button type="button" class="btn btn-sm" onclick="MCQuiz.startEdit(${qi})">✏️ Sửa đáp án & chữa</button>
+          </div>
+          <div class="mc-q-stem">${esc(q.stem || "")}</div>
+          ${body}
+        </div>
+      `;
+    }).join("");
+
+    let scoreText = "Chọn đáp án rồi bấm Chấm & Xem lời chữa.";
+    if (revealed) {
+      const sc = calcQuizScore(quiz, userMap);
+      const parts = [];
+      if (sc.mcqTotal) parts.push(`MCQ: ${sc.mcqRight}/${sc.mcqTotal} câu`);
+      if (sc.tfTotal) parts.push(`Đúng/Sai: ${sc.tfRight}/${sc.tfTotal} ý`);
+      scoreText = "Kết quả: " + parts.join(" • ");
+    }
+
+    card.innerHTML = `
+      ${headHtml}
+      ${itemsHtml}
+      <div class="mc-quiz-foot">
+        <span class="mc-quiz-score">${scoreText}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" onclick="MCQuiz.resetAnswers()">↺ Làm lại trắc nghiệm</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="MCQuiz.toggleReveal()">
+            ${revealed ? "🙈 Ẩn đáp án chữa" : "✓ Chấm & Xem đáp án chữa"}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // API thao tác
+  function forceOpen() {
+    quizForceOpen[currentCaseId] = true;
+    renderQuizCard();
+  }
+  function pickMcq(qi, oi) {
+    const c = getCurrentCase();
+    const q = c.quiz[qi];
+    if (!q) return;
+    const key = q.id || String(qi);
+    updateCaseState((st) => {
+      if (!st.quizUser) st.quizUser = {};
+      st.quizUser[key] = oi;
+    });
+    if (getQuizState(getCaseState(c.id)).quizRevealed) renderQuizCard();
+  }
+  function pickTf(qi, ii, val) {
+    const c = getCurrentCase();
+    const q = c.quiz[qi];
+    if (!q) return;
+    const key = q.id || String(qi);
+    updateCaseState((st) => {
+      if (!st.quizUser) st.quizUser = {};
+      if (!st.quizUser[key] || typeof st.quizUser[key] !== "object") st.quizUser[key] = {};
+      st.quizUser[key][ii] = val;
+    });
+    renderQuizCard();
+  }
+  function toggleReveal() {
+    updateCaseState((st) => {
+      st.quizRevealed = !st.quizRevealed;
+    });
+    renderQuizCard();
+  }
+  function resetAnswers() {
+    if (!confirm("Xóa các lựa chọn trắc nghiệm của bạn để làm lại? (Đáp án & lời chữa giữ nguyên.)")) return;
+    updateCaseState((st) => {
+      st.quizUser = {};
+      st.quizRevealed = false;
+    });
+    renderQuizCard();
+  }
+  function startEdit(qi) {
+    editingQuizIdx = qi;
+    renderQuizCard();
+  }
+  function cancelEdit() {
+    editingQuizIdx = null;
+    renderQuizCard();
+  }
+  async function saveEdit(qi) {
+    const c = getCurrentCase();
+    const q = c.quiz[qi];
+    if (!q) return;
+    const stem = (document.getElementById("mqEdStem").value || "").trim();
+    const source = document.getElementById("mqEdSource").value || "orig";
+    const vn_note = (document.getElementById("mqEdVnNote").value || "").trim();
+    if (!stem) return toast("⚠️ Nội dung câu hỏi không được để trống.");
+
+    const updated = { ...q, stem, source, edited: true };
+    if (vn_note) updated.vn_note = vn_note;
+    else delete updated.vn_note;
+
+    if (q.type === "tf" && Array.isArray(q.items)) {
+      const nextItems = q.items.map((it, ii) => {
+        const text = (document.getElementById(`mqEdTfTxt_${ii}`).value || "").trim();
+        const explain = (document.getElementById(`mqEdTfExp_${ii}`).value || "").trim();
+        const r = document.querySelector(`input[name="mqEdTf_${ii}"]:checked`);
+        return { text, answer: r ? r.value === "true" : Boolean(it.answer), explain };
+      }).filter((it) => it.text);
+      if (!nextItems.length) return toast("⚠️ Cần ít nhất 1 mệnh đề có nội dung.");
+      updated.items = nextItems;
+    } else {
+      const rawOpts = (q.options || []).map((_, oi) => (document.getElementById(`mqEdOpt_${oi}`).value || "").trim());
+      if (rawOpts.filter(Boolean).length < 2) return toast("⚠️ Cần ít nhất 2 phương án trả lời.");
+      const ansEl = document.querySelector('input[name="mqEdAns"]:checked');
+      const ans = ansEl ? Number(ansEl.value) : 0;
+      if (!rawOpts[ans]) return toast("⚠️ Phương án bạn chọn làm đáp án đúng đang bị để trống.");
+      updated.options = rawOpts;
+      updated.answer = ans;
+      updated.explain = (document.getElementById("mqEdExplain").value || "").trim();
+    }
+
+    c.quiz[qi] = updated;
+    if (typeof dbSaveCases === "function") await dbSaveCases([c]);
+    editingQuizIdx = null;
+    renderQuizCard();
+    toast("✅ Đã lưu sửa đổi! Nếu dùng Kho case chung, hãy bấm 📢 Kho case → Đăng đè để cập nhật cho cả nhóm.");
+  }
+  async function deleteQ(qi) {
+    if (!confirm(`Xóa vĩnh viễn câu ${qi + 1} khỏi ca này?`)) return;
+    const c = getCurrentCase();
+    c.quiz.splice(qi, 1);
+    if (typeof dbSaveCases === "function") await dbSaveCases([c]);
+    editingQuizIdx = null;
+    renderQuizCard();
+    toast("Đã xóa câu hỏi.");
+  }
+  function addQ(type) {
+    const c = getCurrentCase();
+    if (!Array.isArray(c.quiz)) c.quiz = [];
+    const newId = "q_" + Date.now();
+    if (type === "tf") {
+      c.quiz.push({
+        id: newId,
+        source: "orig",
+        type: "tf",
+        stem: "Đánh giá Đúng/Sai các nhận định sau:",
+        items: [
+          { text: "Mệnh đề a", answer: true, explain: "" },
+          { text: "Mệnh đề b", answer: false, explain: "" },
+          { text: "Mệnh đề c", answer: true, explain: "" },
+          { text: "Mệnh đề d", answer: false, explain: "" }
+        ],
+        edited: true
+      });
+    } else {
+      c.quiz.push({
+        id: newId,
+        source: "orig",
+        type: "mcq",
+        stem: "Nhập nội dung câu hỏi...",
+        options: ["Phương án A", "Phương án B", "Phương án C", "Phương án D"],
+        answer: 0,
+        explain: "",
+        edited: true
+      });
+    }
+    quizForceOpen[c.id] = true;
+    editingQuizIdx = c.quiz.length - 1;
+    renderQuizCard();
+  }
+
+  window.MCQuiz = { forceOpen, pickMcq, pickTf, toggleReveal, resetAnswers, startEdit, cancelEdit, saveEdit, deleteQ, addQ };
+
+  // Cho phép ô tìm kiếm Thư viện tìm luôn theo tên file nguồn
+  const origGetFilteredCases = getFilteredCases;
+  getFilteredCases = function () {
+    const q = norm(libState.q);
+    if (!q) return origGetFilteredCases();
+    return cases.filter((c) => {
+      if (libState.spec !== "Tất cả" && c.specialty !== libState.spec) return false;
+      if (libState.diff !== "Tất cả" && (c.difficulty || "Trung bình") !== libState.diff) return false;
+      const st = getCaseState(c.id);
+      if (libState.status !== "Tất cả" && getCaseStatus(st) !== libState.status) return false;
+      const originTxt = formatOrigin(c.origin);
+      const hay = norm([c.id, c.code, c.title, c.specialty, c.demographics, originTxt, (c.tags || []).join(" "), (c.narratives || []).map((n) => n.text).join(" ")].join(" "));
+      return hay.includes(q);
+    });
+  };
+
+  // Bọc các hàm hiển thị gốc (giữ nguyên toàn bộ khóa lưu trữ)
+  const origRenderLibrary = renderLibrary;
+  renderLibrary = function () {
+    origRenderLibrary();
+    renderOriginInLibrary();
+  };
+
+  const origRenderHero = renderHero;
+  renderHero = function () {
+    origRenderHero();
+    renderOriginInHero();
+  };
+
+  const origRenderPractice = renderPractice;
+  renderPractice = function () {
+    editingQuizIdx = null;
+    origRenderPractice();
+    renderOriginInHero();
+    renderQuizCard();
+  };
+
+  const origGoStep = goStep;
+  goStep = function (i) {
+    editingQuizIdx = null;
+    origGoStep(i);
+    renderQuizCard();
+  };
+
+  const origSetView = setView;
+  setView = function (v) {
+    editingQuizIdx = null;
+    origSetView(v);
+    if (v === "library") renderOriginInLibrary();
+    else renderQuizCard();
+  };
+
+  // Khởi tạo ngay cho màn hình đang mở
+  if (currentView === "library") renderOriginInLibrary();
+  else {
+    renderOriginInHero();
+    renderQuizCard();
+  }
+})();
+</script>
 </body>
 </html>
